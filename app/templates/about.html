@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About — WebsiteChat AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        .glass {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .glass-dark {
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            transition: all 0.3s ease;
+        }
+        .gradient-btn:hover {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.4);
+        }
+        .hero-glow {
+            background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.25), transparent);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+        .animate-fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .animate-fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .navbar-scrolled {
+            background: rgba(3,7,18,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .tech-line {
+            background: linear-gradient(90deg, transparent, rgba(139,92,246,0.5), transparent);
+            height: 1px;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+<!-- NAVBAR -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <a href="/" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                </div>
+                <span class="text-white font-bold text-lg tracking-tight">WebsiteChat <span class="gradient-text">AI</span></span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="/#features" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">Features</a>
+                <a href="/how-it-works" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">How it Works</a>
+                <a href="/about" class="text-white text-sm font-medium">About</a>
+                <a href="/contact" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">Contact</a>
+            </div>
+
+            <div class="hidden md:flex items-center gap-3">
+                {% if user %}
+                <a href="/workspace" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-semibold">Dashboard</a>
+                {% else %}
+                <a href="/login" class="text-gray-300 hover:text-white text-sm font-medium transition-colors px-4 py-2 rounded-lg border border-gray-700 hover:border-gray-500">Sign In</a>
+                <a href="/signup" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-semibold">Get Started</a>
+                {% endif %}
+            </div>
+
+            <button id="mobile-menu-btn" class="md:hidden text-gray-400 hover:text-white p-2">
+                <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden glass-dark border-t border-gray-800">
+        <div class="px-4 py-4 space-y-3">
+            <a href="/#features" class="block text-gray-300 hover:text-white text-sm font-medium py-2">Features</a>
+            <a href="/how-it-works" class="block text-gray-300 hover:text-white text-sm font-medium py-2">How it Works</a>
+            <a href="/about" class="block text-white text-sm font-medium py-2">About</a>
+            <a href="/contact" class="block text-gray-300 hover:text-white text-sm font-medium py-2">Contact</a>
+            <div class="pt-2 flex flex-col gap-2">
+                {% if user %}
+                <a href="/workspace" class="gradient-btn text-white px-4 py-2.5 rounded-lg text-sm font-semibold text-center">Dashboard</a>
+                {% else %}
+                <a href="/login" class="text-gray-300 text-sm font-medium py-2.5 rounded-lg border border-gray-700 text-center">Sign In</a>
+                <a href="/signup" class="gradient-btn text-white px-4 py-2.5 rounded-lg text-sm font-semibold text-center">Get Started Free</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-glow pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-5" style="background-image: linear-gradient(rgba(139,92,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.3) 1px, transparent 1px); background-size: 60px 60px;"></div>
+    <div class="max-w-4xl mx-auto text-center relative">
+        <div class="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm text-violet-400 font-medium mb-8">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Our Story
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight mb-6">
+            About <span class="gradient-text">WebsiteChat AI</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">
+            We believe that information should be accessible, not hidden behind endless scrolling and searching. We're building the future of how people interact with web content.
+        </p>
+    </div>
+</section>
+
+<!-- MISSION -->
+<section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="animate-fade-up">
+                <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-4">Our Mission</p>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mb-6">Turning the entire web into a conversation</h2>
+                <p class="text-gray-400 leading-relaxed mb-5">
+                    The internet contains more knowledge than any human could consume in a lifetime. Yet finding specific answers from a website still means reading through walls of text, navigating confusing menus, or giving up and searching again.
+                </p>
+                <p class="text-gray-400 leading-relaxed mb-5">
+                    WebsiteChat AI changes that. We've built a system that understands websites the way humans do — holistically, contextually, and intelligently — then lets you simply ask it questions in plain language.
+                </p>
+                <p class="text-gray-400 leading-relaxed">
+                    Our mission is simple: make every website instantly and deeply accessible to every person, regardless of technical skill or reading time available.
+                </p>
+            </div>
+            <div class="animate-fade-up">
+                <div class="glass rounded-3xl p-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-violet-600/10 rounded-full -translate-y-16 translate-x-16"></div>
+                    <div class="grid grid-cols-2 gap-5 relative">
+                        <div class="glass rounded-2xl p-5 text-center">
+                            <div class="text-3xl font-black gradient-text mb-1">10K+</div>
+                            <div class="text-gray-500 text-xs">Active Users</div>
+                        </div>
+                        <div class="glass rounded-2xl p-5 text-center">
+                            <div class="text-3xl font-black gradient-text mb-1">2M+</div>
+                            <div class="text-gray-500 text-xs">Websites Analyzed</div>
+                        </div>
+                        <div class="glass rounded-2xl p-5 text-center">
+                            <div class="text-3xl font-black gradient-text mb-1">50M+</div>
+                            <div class="text-gray-500 text-xs">Questions Answered</div>
+                        </div>
+                        <div class="glass rounded-2xl p-5 text-center">
+                            <div class="text-3xl font-black gradient-text mb-1">99.9%</div>
+                            <div class="text-gray-500 text-xs">Uptime SLA</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW THE TECHNOLOGY WORKS -->
+<section class="py-20 px-4 sm:px-6 lg:px-8 relative">
+    <div class="absolute inset-0 hero-glow opacity-40"></div>
+    <div class="max-w-5xl mx-auto relative">
+        <div class="text-center mb-14 animate-fade-up">
+            <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-4">Under the Hood</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">How the technology works</h2>
+            <p class="text-gray-400 max-w-xl mx-auto">A layered approach to web comprehension — combining crawling, semantic embeddings, and large language models.</p>
+        </div>
+
+        <div class="space-y-5">
+            <div class="glass card-hover rounded-2xl p-6 flex items-start gap-5 animate-fade-up">
+                <div class="w-10 h-10 rounded-xl bg-violet-600/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-white font-semibold mb-2">Intelligent Web Crawling</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Our crawler respects robots.txt, handles JavaScript-rendered pages, follows internal links intelligently, and extracts clean, meaningful text from even the most complex web layouts. We process HTML, PDFs, and structured data simultaneously.</p>
+                </div>
+            </div>
+
+            <div class="glass card-hover rounded-2xl p-6 flex items-start gap-5 animate-fade-up">
+                <div class="w-10 h-10 rounded-xl bg-blue-600/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-white font-semibold mb-2">Semantic Vector Indexing</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Extracted content is chunked and converted into high-dimensional vector embeddings using state-of-the-art embedding models. These are stored in a blazing-fast vector database optimized for semantic similarity search, enabling instant retrieval of the most relevant content for any query.</p>
+                </div>
+            </div>
+
+            <div class="glass card-hover rounded-2xl p-6 flex items-start gap-5 animate-fade-up">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-white font-semibold mb-2">Retrieval-Augmented Generation (RAG)</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">When you ask a question, our system retrieves the most semantically relevant chunks from the website's index, then passes them to a large language model as context. The LLM generates grounded, factual answers — not hallucinations — with every claim traceable to its source page.</p>
+                </div>
+            </div>
+
+            <div class="glass card-hover rounded-2xl p-6 flex items-start gap-5 animate-fade-up">
+                <div class="w-10 h-10 rounded-xl bg-pink-600/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-white font-semibold mb-2">Streaming Conversational Interface</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Responses stream in real time using server-sent events, giving you a fluid, ChatGPT-like experience with full conversation memory. Multi-turn context is maintained across your session so follow-up questions work naturally without repeating yourself.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOUNDER NOTE -->
+<section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto animate-fade-up">
+        <div class="glass rounded-3xl p-8 sm:p-12 relative overflow-hidden" style="border-color: rgba(139,92,246,0.2);">
+            <div class="absolute top-0 left-0 w-full h-1" style="background: linear-gradient(90deg, #7c3aed, #3b82f6)"></div>
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-14 h-14 rounded-2xl gradient-btn flex items-center justify-center text-white text-2xl font-black">W</div>
+                <div>
+                    <h4 class="text-white font-bold text-base">The WebsiteChat AI Team</h4>
+                    <p class="text-gray-500 text-sm">Founders & Engineers</p>
+                </div>
+            </div>
+            <blockquote class="text-gray-300 leading-relaxed text-base mb-6">
+                "We started WebsiteChat AI because we were frustrated. Every day we spent hours digging through competitor websites, documentation, and research pages — reading content we mostly didn't need to find the one thing we were looking for.
+            </blockquote>
+            <blockquote class="text-gray-300 leading-relaxed text-base mb-6">
+                We realized that AI had reached a point where it could genuinely understand web content — not just search for keywords, but actually comprehend meaning. So we built the tool we always wanted: something that would just let you ask a website a question and get a real answer.
+            </blockquote>
+            <blockquote class="text-gray-300 leading-relaxed text-base">
+                We're a small, focused team of engineers and researchers obsessed with making this the most reliable, accurate, and delightful way to interact with web content. We're just getting started."
+            </blockquote>
+        </div>
+    </div>
+</section>
+
+<!-- VALUES -->
+<section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-14 animate-fade-up">
+            <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-4">What We Stand For</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Our values</h2>
+            <p class="text-gray-400 max-w-lg mx-auto">The principles that guide every product decision, every engineering choice, and every customer interaction.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="glass card-hover rounded-2xl p-7 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-violet-600/20 flex items-center justify-center mb-5">
+                    <svg class="w-6 h-6 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-bold text-lg mb-3">Accuracy Over Everything</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">We would rather tell you "I don't know" than give you a confident wrong answer. Every response is grounded in actual content from the website. Source citations are non-negotiable. We invest heavily in hallucination prevention and factual grounding.</p>
+            </div>
+
+            <div class="glass card-hover rounded-2xl p-7 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-blue-600/20 flex items-center justify-center mb-5">
+                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-bold text-lg mb-3">Privacy by Default</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Your queries, your conversations, and your crawled content are yours. We don't use your data to train models. We don't sell your data. We don't store more than we need to serve you. Privacy is architecture — not a checkbox.</p>
+            </div>
+
+            <div class="glass card-hover rounded-2xl p-7 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-emerald-600/20 flex items-center justify-center mb-5">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-bold text-lg mb-3">Speed is a Feature</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Every millisecond of latency costs you cognitive momentum. We've engineered our infrastructure to be fast at every layer — fast crawling, fast indexing, fast retrieval, fast generation. We continuously benchmark and optimize to ensure you get answers before you lose your train of thought.</p>
+            </div>
+
+            <div class="glass card-hover rounded-2xl p-7 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-orange-600/20 flex items-center justify-center mb-5">
+                    <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-bold text-lg mb-3">Built for Real People</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">This tool is for researchers, marketers, support teams, founders, and students — not just developers. We design every interface so that anyone can use it confidently from the first minute. No technical knowledge, no configuration, no learning curve.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto">
+        <div class="glass rounded-3xl p-10 sm:p-14 text-center animate-fade-up" style="background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(79,70,229,0.08)); border-color: rgba(139,92,246,0.2);">
+            <h2 class="text-3xl sm:text-4xl font-black text-white mb-4">Ready to chat with the web?</h2>
+            <p class="text-gray-400 mb-8">Join thousands of users who've already transformed how they consume web content.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/signup" class="gradient-btn text-white px-8 py-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+                    Get Started Free
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </a>
+                <a href="/contact" class="glass text-gray-300 hover:text-white px-8 py-4 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+                    Get in Touch
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-gray-800 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+            <div class="lg:col-span-1">
+                <a href="/" class="flex items-center gap-2.5 mb-4">
+                    <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                        </svg>
+                    </div>
+                    <span class="text-white font-bold text-base">WebsiteChat <span class="gradient-text">AI</span></span>
+                </a>
+                <p class="text-gray-500 text-sm leading-relaxed">Chat intelligently with any website using advanced AI.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Product</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="/#features" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Features</a></li>
+                    <li><a href="/how-it-works" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">How it Works</a></li>
+                    <li><a href="/signup" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Get Started</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Company</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="/about" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">About</a></li>
+                    <li><a href="/contact" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Contact</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Blog</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Legal</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Privacy Policy</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Terms of Service</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Cookie Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-gray-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-gray-600 text-sm">&copy; 2025 WebsiteChat AI. All rights reserved.</p>
+            <p class="text-gray-600 text-sm">Built with care for knowledge workers everywhere.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('navbar-scrolled', window.scrollY > 20);
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+    mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        hamburgerIcon.classList.toggle('hidden', !isOpen);
+        closeIcon.classList.toggle('hidden', isOpen);
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.animate-fade-up').forEach((el, i) => {
+        el.style.transitionDelay = `${(i % 4) * 100}ms`;
+        observer.observe(el);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebsiteChat AI — Chat With Any Website</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+
+        .glass {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .glass-dark {
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            transition: all 0.3s ease;
+        }
+        .gradient-btn:hover {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.4);
+        }
+        .hero-glow {
+            background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.25), transparent);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(139, 92, 246, 0.4);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .connector {
+            background: linear-gradient(90deg, #7c3aed, #60a5fa);
+            height: 2px;
+            flex: 1;
+            opacity: 0.4;
+        }
+        .animate-fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .animate-fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .chat-bubble-user {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        }
+        .chat-bubble-ai {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar-scrolled {
+            background: rgba(3,7,18,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .step-number {
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            font-weight: 800;
+        }
+        .input-glow:focus-within {
+            box-shadow: 0 0 0 2px rgba(139,92,246,0.4);
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .typing-dot { animation: pulse-dot 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+<!-- NAVBAR -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <!-- Logo -->
+            <a href="/" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                </div>
+                <span class="text-white font-700 text-lg tracking-tight font-bold">WebsiteChat <span class="gradient-text">AI</span></span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">Features</a>
+                <a href="#how-it-works" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">How it Works</a>
+                <a href="/about" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">About</a>
+                <a href="/contact" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">Contact</a>
+            </div>
+
+            <!-- Auth Buttons -->
+            <div class="hidden md:flex items-center gap-3">
+                {% if user %}
+                <a href="/workspace" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-semibold">Dashboard</a>
+                {% else %}
+                <a href="/login" class="text-gray-300 hover:text-white text-sm font-medium transition-colors px-4 py-2 rounded-lg border border-gray-700 hover:border-gray-500">Sign In</a>
+                <a href="/signup" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-semibold">Get Started</a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Hamburger -->
+            <button id="mobile-menu-btn" class="md:hidden text-gray-400 hover:text-white p-2">
+                <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden glass-dark border-t border-gray-800">
+        <div class="px-4 py-4 space-y-3">
+            <a href="#features" class="block text-gray-300 hover:text-white text-sm font-medium py-2">Features</a>
+            <a href="#how-it-works" class="block text-gray-300 hover:text-white text-sm font-medium py-2">How it Works</a>
+            <a href="/about" class="block text-gray-300 hover:text-white text-sm font-medium py-2">About</a>
+            <a href="/contact" class="block text-gray-300 hover:text-white text-sm font-medium py-2">Contact</a>
+            <div class="pt-2 flex flex-col gap-2">
+                {% if user %}
+                <a href="/workspace" class="gradient-btn text-white px-4 py-2.5 rounded-lg text-sm font-semibold text-center">Dashboard</a>
+                {% else %}
+                <a href="/login" class="text-gray-300 text-sm font-medium py-2.5 rounded-lg border border-gray-700 text-center">Sign In</a>
+                <a href="/signup" class="gradient-btn text-white px-4 py-2.5 rounded-lg text-sm font-semibold text-center">Get Started Free</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero-glow pt-28 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <!-- Background grid -->
+    <div class="absolute inset-0 opacity-5" style="background-image: linear-gradient(rgba(139,92,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.3) 1px, transparent 1px); background-size: 60px 60px;"></div>
+
+    <div class="max-w-5xl mx-auto text-center relative">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm text-violet-400 font-medium mb-8">
+            <span class="w-2 h-2 bg-violet-400 rounded-full animate-pulse"></span>
+            AI-Powered Website Intelligence
+        </div>
+
+        <!-- H1 -->
+        <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight mb-6 leading-[1.05]">
+            Chat With Any<br>
+            <span class="gradient-text">Website.</span>
+        </h1>
+
+        <!-- Subheading -->
+        <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Enter a website URL, let AI understand its content, and start a meaningful conversation with the website. Get instant answers, summaries, and insights.
+        </p>
+
+        <!-- Hero URL Input -->
+        <div class="max-w-2xl mx-auto mb-10">
+            <form id="hero-form" class="glass input-glow rounded-2xl p-2 flex flex-col sm:flex-row gap-2">
+                <div class="flex items-center gap-3 flex-1 px-3 py-2">
+                    <svg class="w-5 h-5 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                    </svg>
+                    <input
+                        id="hero-url"
+                        type="url"
+                        placeholder="https://example.com"
+                        class="flex-1 bg-transparent text-white placeholder-gray-500 text-sm focus:outline-none"
+                    />
+                </div>
+                <button type="submit" class="gradient-btn text-white px-6 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap">
+                    Analyze Website
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Social Proof -->
+        <p class="text-sm text-gray-500 mb-6">Trusted by <span class="text-gray-300 font-semibold">10,000+</span> researchers, teams, and individuals</p>
+
+        <!-- Trust Badges -->
+        <div class="flex flex-wrap justify-center gap-4">
+            <div class="flex items-center gap-2 glass px-4 py-2 rounded-full text-xs text-gray-400">
+                <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                No credit card required
+            </div>
+            <div class="flex items-center gap-2 glass px-4 py-2 rounded-full text-xs text-gray-400">
+                <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                Results in seconds
+            </div>
+            <div class="flex items-center gap-2 glass px-4 py-2 rounded-full text-xs text-gray-400">
+                <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+                Enterprise-grade privacy
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section id="features" class="py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 animate-fade-up">
+            <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-3">Features</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Everything you need to understand<br class="hidden sm:block"> any website</h2>
+            <p class="text-gray-400 max-w-xl mx-auto">Powerful AI tools designed to extract knowledge, answer questions, and surface insights from any website on the internet.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Feature 1 -->
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-violet-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold text-base mb-2">AI-Powered Analysis</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Advanced language models deeply understand the content, structure, and intent of any webpage — giving you human-like comprehension at machine speed.</p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-blue-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold text-base mb-2">Multi-Page Crawling</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Not just one page — WebsiteChat AI crawls entire sites, mapping links and content across hundreds of pages to build a complete knowledge base.</p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-emerald-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold text-base mb-2">Source References</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Every answer comes with exact source links pointing to where on the website the information was found. No hallucinations — just traceable facts.</p>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-pink-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold text-base mb-2">Conversation History</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">All your chat sessions are saved and organized. Return to any previous conversation, continue where you left off, or share insights with your team.</p>
+            </div>
+
+            <!-- Feature 5 -->
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-yellow-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold text-base mb-2">Instant Answers</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Get answers in real time with streaming responses. No waiting for full pages to load — the AI starts responding the moment it finds what you need.</p>
+            </div>
+
+            <!-- Feature 6 -->
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-teal-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold text-base mb-2">Private & Secure</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Your queries and crawled data are encrypted and never used for training. SOC 2-aligned infrastructure with zero data retention by default.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="py-24 px-4 sm:px-6 lg:px-8 relative">
+    <div class="absolute inset-0 hero-glow opacity-50"></div>
+    <div class="max-w-5xl mx-auto relative">
+        <div class="text-center mb-16 animate-fade-up">
+            <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-3">How it Works</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Three steps to website intelligence</h2>
+            <p class="text-gray-400 max-w-xl mx-auto">From URL to conversation in under 60 seconds. No setup, no configuration, no technical knowledge required.</p>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-start lg:items-center gap-8 lg:gap-0">
+            <!-- Step 1 -->
+            <div class="flex-1 text-center animate-fade-up">
+                <div class="w-16 h-16 step-number rounded-2xl flex items-center justify-center mx-auto mb-5 text-white text-xl">
+                    1
+                </div>
+                <div class="glass rounded-2xl p-6 mx-auto max-w-xs">
+                    <div class="w-10 h-10 bg-violet-600/20 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-white font-semibold mb-2">Enter a URL</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Paste any website URL into the input field. Works with blogs, documentation sites, e-commerce stores, news sites, and more.</p>
+                </div>
+            </div>
+
+            <!-- Connector -->
+            <div class="hidden lg:flex items-center px-4">
+                <div class="connector w-20"></div>
+                <svg class="w-5 h-5 text-violet-400 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flex-1 text-center animate-fade-up">
+                <div class="w-16 h-16 step-number rounded-2xl flex items-center justify-center mx-auto mb-5 text-white text-xl">
+                    2
+                </div>
+                <div class="glass rounded-2xl p-6 mx-auto max-w-xs">
+                    <div class="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-white font-semibold mb-2">AI Analyzes</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Our AI crawls the site, extracts content, builds a semantic knowledge graph, and prepares a personalized conversational interface.</p>
+                </div>
+            </div>
+
+            <!-- Connector -->
+            <div class="hidden lg:flex items-center px-4">
+                <div class="connector w-20"></div>
+                <svg class="w-5 h-5 text-violet-400 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="flex-1 text-center animate-fade-up">
+                <div class="w-16 h-16 step-number rounded-2xl flex items-center justify-center mx-auto mb-5 text-white text-xl">
+                    3
+                </div>
+                <div class="glass rounded-2xl p-6 mx-auto max-w-xs">
+                    <div class="w-10 h-10 bg-emerald-600/20 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-white font-semibold mb-2">Start Chatting</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Ask anything about the website in plain English. Get accurate, sourced answers instantly. Follow up, drill down, and explore freely.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- EXAMPLE CONVERSATION -->
+<section class="py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12 animate-fade-up">
+            <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-3">See it in Action</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">A real conversation, instantly</h2>
+            <p class="text-gray-400 max-w-xl mx-auto">Watch how WebsiteChat AI turns a complex website into a simple conversation partner.</p>
+        </div>
+
+        <div class="glass-dark rounded-3xl overflow-hidden border border-gray-800 animate-fade-up">
+            <!-- Mock browser bar -->
+            <div class="bg-gray-900 px-5 py-3 flex items-center gap-3 border-b border-gray-800">
+                <div class="flex gap-1.5">
+                    <div class="w-3 h-3 rounded-full bg-red-500/70"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500/70"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500/70"></div>
+                </div>
+                <div class="flex-1 bg-gray-800 rounded-lg px-3 py-1.5 flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span class="text-gray-400 text-xs">websitechat.ai/workspace</span>
+                </div>
+            </div>
+
+            <!-- Chat interface header -->
+            <div class="bg-gray-900/50 px-5 py-3 flex items-center gap-3 border-b border-gray-800">
+                <div class="w-8 h-8 bg-violet-600/20 rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-white text-sm font-medium">stripe.com</p>
+                    <p class="text-gray-500 text-xs">142 pages analyzed</p>
+                </div>
+                <div class="ml-auto flex items-center gap-1.5">
+                    <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    <span class="text-green-400 text-xs">Ready</span>
+                </div>
+            </div>
+
+            <!-- Chat messages -->
+            <div class="p-6 space-y-5 bg-gray-950/50">
+                <!-- User message -->
+                <div class="flex justify-end">
+                    <div class="chat-bubble-user text-white text-sm px-4 py-3 rounded-2xl rounded-tr-sm max-w-sm">
+                        What payment methods does Stripe support, and are there any fees for international cards?
+                    </div>
+                </div>
+
+                <!-- AI message -->
+                <div class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full gradient-btn flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div class="chat-bubble-ai rounded-2xl rounded-tl-sm px-4 py-3 max-w-lg">
+                        <p class="text-white text-sm leading-relaxed mb-3">Stripe supports a wide range of payment methods including:</p>
+                        <ul class="text-gray-300 text-sm space-y-1.5 mb-3">
+                            <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Cards: Visa, Mastercard, Amex, Discover, UnionPay, JCB</li>
+                            <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Digital wallets: Apple Pay, Google Pay, Link</li>
+                            <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Bank transfers: ACH, SEPA, BACS, and more</li>
+                            <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span> Buy Now Pay Later: Klarna, Afterpay, Affirm</li>
+                        </ul>
+                        <p class="text-gray-300 text-sm leading-relaxed">For international cards, Stripe charges an additional <span class="text-white font-medium">1.5% fee</span> on top of the standard 2.9% + $0.30 per transaction.</p>
+                        <div class="mt-3 pt-3 border-t border-gray-700/50">
+                            <p class="text-xs text-gray-500">Sources: <a href="#" class="text-violet-400 hover:underline">stripe.com/pricing</a>, <a href="#" class="text-violet-400 hover:underline">stripe.com/payments</a></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User follow-up -->
+                <div class="flex justify-end">
+                    <div class="chat-bubble-user text-white text-sm px-4 py-3 rounded-2xl rounded-tr-sm max-w-sm">
+                        Do they offer any discounts for high-volume businesses?
+                    </div>
+                </div>
+
+                <!-- AI typing -->
+                <div class="flex items-start gap-3">
+                    <div class="w-7 h-7 rounded-full gradient-btn flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div class="chat-bubble-ai rounded-2xl rounded-tl-sm px-5 py-4">
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div>
+                            <div class="w-2 h-2 bg-gray-400 rounded-full typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat input -->
+            <div class="p-4 bg-gray-900 border-t border-gray-800">
+                <div class="glass rounded-xl px-4 py-3 flex items-center gap-3">
+                    <input type="text" placeholder="Ask anything about stripe.com..." class="flex-1 bg-transparent text-gray-400 text-sm focus:outline-none placeholder-gray-600"/>
+                    <button class="gradient-btn p-2 rounded-lg">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- USE CASES -->
+<section class="py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 animate-fade-up">
+            <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-3">Use Cases</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Built for every kind of knowledge work</h2>
+            <p class="text-gray-400 max-w-xl mx-auto">From solo researchers to enterprise teams, WebsiteChat AI adapts to how you work.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-violet-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold mb-2">Research</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Summarize academic sites, news sources, and databases. Ask follow-up questions and synthesize information across multiple sources effortlessly.</p>
+            </div>
+
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-blue-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold mb-2">Competitor Analysis</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Analyze competitor pricing, features, messaging, and positioning in minutes. Get strategic insights without manually reading hundreds of pages.</p>
+            </div>
+
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-emerald-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold mb-2">Customer Support</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Train on your own docs and help center. Let your team (or customers) get instant, accurate answers from your knowledge base without digging through manuals.</p>
+            </div>
+
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="w-11 h-11 rounded-xl bg-orange-600/20 flex items-center justify-center mb-4">
+                    <svg class="w-6 h-6 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <h3 class="text-white font-semibold mb-2">Content Review</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Audit your website content for gaps, inconsistencies, or outdated information. Ask the AI to compare, contrast, and critique your existing pages.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="py-24 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="glass rounded-3xl p-10 sm:p-16 text-center relative overflow-hidden animate-fade-up" style="background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(79,70,229,0.1)); border-color: rgba(139,92,246,0.2);">
+            <div class="absolute inset-0 hero-glow opacity-60"></div>
+            <div class="relative">
+                <div class="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm text-violet-400 font-medium mb-6">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l14 9-14 9V3z"/>
+                    </svg>
+                    Start in 30 seconds
+                </div>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-4">
+                    Start chatting with websites<br>
+                    <span class="gradient-text">today.</span>
+                </h2>
+                <p class="text-gray-400 text-lg mb-8 max-w-xl mx-auto">Free to get started. No credit card required. Cancel anytime. Join thousands of teams who have already transformed how they interact with web content.</p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="/signup" class="gradient-btn text-white px-8 py-4 rounded-xl text-base font-semibold flex items-center gap-2">
+                        Get Started Free
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </a>
+                    <a href="/how-it-works" class="text-gray-300 hover:text-white text-base font-medium transition-colors flex items-center gap-2">
+                        See how it works
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-gray-800 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+            <!-- Brand -->
+            <div class="lg:col-span-1">
+                <a href="/" class="flex items-center gap-2.5 mb-4">
+                    <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                        </svg>
+                    </div>
+                    <span class="text-white font-bold text-base">WebsiteChat <span class="gradient-text">AI</span></span>
+                </a>
+                <p class="text-gray-500 text-sm leading-relaxed">Chat intelligently with any website using advanced AI. Extract insights, get answers, understand content.</p>
+            </div>
+
+            <!-- Product -->
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Product</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="#features" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Features</a></li>
+                    <li><a href="#how-it-works" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">How it Works</a></li>
+                    <li><a href="/workspace" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Workspace</a></li>
+                    <li><a href="/signup" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Get Started</a></li>
+                </ul>
+            </div>
+
+            <!-- Company -->
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Company</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="/about" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">About</a></li>
+                    <li><a href="/contact" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Contact</a></li>
+                    <li><a href="/how-it-works" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Documentation</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Blog</a></li>
+                </ul>
+            </div>
+
+            <!-- Legal -->
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Legal</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Privacy Policy</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Terms of Service</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Cookie Policy</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Data Processing</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-gray-600 text-sm">&copy; 2025 WebsiteChat AI. All rights reserved.</p>
+            <p class="text-gray-600 text-sm">Built with care for knowledge workers everywhere.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 20) {
+            navbar.classList.add('navbar-scrolled');
+        } else {
+            navbar.classList.remove('navbar-scrolled');
+        }
+    });
+
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+
+    mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        hamburgerIcon.classList.toggle('hidden', !isOpen);
+        closeIcon.classList.toggle('hidden', isOpen);
+    });
+
+    // Close mobile menu on nav link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            hamburgerIcon.classList.remove('hidden');
+            closeIcon.classList.add('hidden');
+        });
+    });
+
+    // Hero form submit
+    document.getElementById('hero-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const url = document.getElementById('hero-url').value.trim();
+        const isLoggedIn = {{ 'true' if user else 'false' }};
+        if (isLoggedIn) {
+            const dest = url ? `/workspace?url=${encodeURIComponent(url)}` : '/workspace';
+            window.location.href = dest;
+        } else {
+            const dest = url ? `/signup?url=${encodeURIComponent(url)}` : '/signup';
+            window.location.href = dest;
+        }
+    });
+
+    // Intersection Observer for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.animate-fade-up').forEach((el, i) => {
+        el.style.transitionDelay = `${(i % 6) * 80}ms`;
+        observer.observe(el);
+    });
+</script>
+</body>
+</html>

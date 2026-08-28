@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History — WebsiteChat AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6d28d9; }
+
+    .glass {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .glass-darker {
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Violet gradient button */
+    .btn-violet {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    }
+    .btn-violet:hover {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      box-shadow: 0 0 18px rgba(124,58,237,0.4);
+    }
+    .btn-violet:active { transform: scale(0.97); }
+
+    /* Nav item active */
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 500;
+      color: #9ca3af; cursor: pointer; transition: background 0.15s, color 0.15s;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: #e5e7eb; }
+    .nav-item.active { background: rgba(124,58,237,0.2); color: #c4b5fd; }
+    .nav-item.danger { color: #f87171; }
+    .nav-item.danger:hover { background: rgba(239,68,68,0.1); }
+
+    /* Tab buttons */
+    .tab-btn {
+      padding: 6px 20px; border-radius: 8px; font-size: 14px; font-weight: 500;
+      color: #6b7280; cursor: pointer; transition: all 0.15s; border: 1px solid transparent;
+    }
+    .tab-btn.active {
+      background: rgba(124,58,237,0.2); color: #c4b5fd; border-color: rgba(124,58,237,0.3);
+    }
+    .tab-btn:hover:not(.active) { color: #d1d5db; background: rgba(255,255,255,0.05); }
+
+    /* Card hover */
+    .history-card {
+      transition: border-color 0.18s, background 0.18s, transform 0.12s;
+      cursor: default;
+    }
+    .history-card:hover {
+      border-color: rgba(124,58,237,0.3);
+      background: rgba(124,58,237,0.05);
+      transform: translateY(-1px);
+    }
+
+    /* Action icon btn */
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 8px;
+      color: #6b7280; cursor: pointer; transition: background 0.15s, color 0.15s;
+      border: 1px solid transparent;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.07); color: #e5e7eb; border-color: rgba(255,255,255,0.08); }
+    .icon-btn.danger:hover { background: rgba(239,68,68,0.12); color: #f87171; border-color: rgba(239,68,68,0.2); }
+
+    /* Inline rename input */
+    .rename-input {
+      background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 6px; color: white; padding: 2px 8px; font-size: 14px;
+      font-weight: 600; outline: none; width: 100%;
+    }
+    .rename-input:focus { box-shadow: 0 0 0 2px rgba(124,58,237,0.35); }
+
+    /* Skeleton shimmer */
+    @keyframes shimmer {
+      0%   { background-position: -600px 0; }
+      100% { background-position: 600px 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 1200px 100%; animation: shimmer 1.6s infinite; border-radius: 6px;
+    }
+
+    /* Message fade */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.2s ease forwards; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      transform: translateY(80px); opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Search input focus */
+    #search-input:focus { outline: none; box-shadow: 0 0 0 2px rgba(124,58,237,0.4); }
+
+    /* Pagination btn */
+    .page-btn {
+      min-width: 32px; height: 32px; padding: 0 8px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      color: #6b7280; border: 1px solid rgba(255,255,255,0.07);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .page-btn:hover:not(.active):not(:disabled) { background: rgba(255,255,255,0.06); color: #e5e7eb; }
+    .page-btn.active { background: rgba(124,58,237,0.25); color: #c4b5fd; border-color: rgba(124,58,237,0.4); }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Confirm modal overlay */
+    #confirm-modal-bg { transition: opacity 0.2s; }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-100 h-screen flex overflow-hidden">
+
+  <!-- ──────────────── LEFT NAVIGATION SIDEBAR ──────────────── -->
+  <nav class="w-60 flex-shrink-0 bg-gray-900/70 border-r border-white/[0.06] flex flex-col h-full">
+    <!-- Logo -->
+    <div class="px-4 py-5 border-b border-white/[0.06]">
+      <a href="/dashboard" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-violet-800 flex items-center justify-center shadow-lg">
+          <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253"/>
+          </svg>
+        </div>
+        <span class="font-semibold text-white text-sm group-hover:text-violet-300 transition-colors">WebsiteChat AI</span>
+      </a>
+    </div>
+
+    <!-- Nav links -->
+    <div class="flex-1 p-3 flex flex-col gap-1 overflow-y-auto">
+      <a href="/dashboard" class="nav-item">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+        Dashboard
+      </a>
+      <a href="/workspace" class="nav-item">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+        New Website
+      </a>
+      <a href="/history" class="nav-item active" aria-current="page">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        History
+      </a>
+      <a href="/history" class="nav-item">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
+        Saved
+      </a>
+
+      <div class="my-2 border-t border-white/[0.05]"></div>
+
+      <a href="/settings" class="nav-item">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Settings
+      </a>
+    </div>
+
+    <!-- User section -->
+    <div class="p-3 border-t border-white/[0.06]">
+      <div class="flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-white/[0.03] transition-colors">
+        <div id="nav-avatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+          U
+        </div>
+        <div class="flex-1 min-w-0">
+          <p id="nav-user-name" class="text-sm font-medium text-white truncate">User</p>
+          <p id="nav-user-email" class="text-[11px] text-gray-600 truncate">user@example.com</p>
+        </div>
+      </div>
+      <button onclick="handleLogout()" class="nav-item danger w-full mt-1">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- ──────────────── MAIN CONTENT ──────────────── -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Top bar -->
+    <header class="flex-shrink-0 border-b border-white/[0.06] bg-gray-900/50 px-6 py-4 flex items-center gap-4">
+      <div class="flex-1">
+        <h1 class="text-xl font-semibold text-white">History</h1>
+        <p class="text-xs text-gray-500 mt-0.5">Your analyzed websites and conversations</p>
+      </div>
+      <!-- Search -->
+      <div class="flex items-center glass rounded-xl px-3 gap-2 h-9 w-64">
+        <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search history…"
+          aria-label="Search history"
+          class="flex-1 bg-transparent text-sm text-gray-100 placeholder-gray-600 border-none h-full"
+        />
+        <button id="search-clear" class="hidden text-gray-500 hover:text-gray-300 transition-colors" onclick="clearSearch()" aria-label="Clear search">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="flex-shrink-0 px-6 py-3 border-b border-white/[0.06] flex items-center gap-2">
+      <button class="tab-btn active" id="tab-websites" onclick="switchTab('websites')" aria-selected="true" role="tab">
+        Websites
+        <span id="tab-websites-count" class="ml-1.5 text-[11px] bg-violet-800/50 text-violet-300 px-1.5 py-0.5 rounded-full hidden"></span>
+      </button>
+      <button class="tab-btn" id="tab-conversations" onclick="switchTab('conversations')" aria-selected="false" role="tab">
+        Conversations
+        <span id="tab-conversations-count" class="ml-1.5 text-[11px] bg-violet-800/50 text-violet-300 px-1.5 py-0.5 rounded-full hidden"></span>
+      </button>
+    </div>
+
+    <!-- Content area -->
+    <div class="flex-1 overflow-y-auto px-6 py-5">
+
+      <!-- Websites tab -->
+      <div id="panel-websites" role="tabpanel">
+        <!-- Skeleton -->
+        <div id="websites-skeleton" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Filled by JS -->
+        </div>
+        <!-- Content -->
+        <div id="websites-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 hidden"></div>
+        <!-- Empty state -->
+        <div id="websites-empty" class="hidden flex flex-col items-center justify-center py-20 gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gray-800/80 border border-white/[0.06] flex items-center justify-center">
+            <svg class="w-8 h-8 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3"/>
+            </svg>
+          </div>
+          <div class="text-center">
+            <p class="font-semibold text-gray-400" id="websites-empty-title">No websites analyzed yet</p>
+            <p class="text-sm text-gray-600 mt-1" id="websites-empty-sub">Enter a URL in the workspace to get started</p>
+          </div>
+          <a href="/workspace" class="btn-violet text-white text-sm font-medium px-5 py-2.5 rounded-xl">Analyze a Website</a>
+        </div>
+        <!-- Pagination -->
+        <div id="websites-pagination" class="hidden flex justify-center gap-1 mt-6 pb-2"></div>
+      </div>
+
+      <!-- Conversations tab -->
+      <div id="panel-conversations" role="tabpanel" class="hidden">
+        <!-- Skeleton -->
+        <div id="conversations-skeleton" class="flex flex-col gap-3">
+          <!-- Filled by JS -->
+        </div>
+        <!-- Content -->
+        <div id="conversations-list" class="flex flex-col gap-3 hidden"></div>
+        <!-- Empty state -->
+        <div id="conversations-empty" class="hidden flex flex-col items-center justify-center py-20 gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gray-800/80 border border-white/[0.06] flex items-center justify-center">
+            <svg class="w-8 h-8 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/>
+            </svg>
+          </div>
+          <div class="text-center">
+            <p class="font-semibold text-gray-400" id="conversations-empty-title">No conversations yet</p>
+            <p class="text-sm text-gray-600 mt-1" id="conversations-empty-sub">Start chatting with an analyzed website</p>
+          </div>
+          <a href="/workspace" class="btn-violet text-white text-sm font-medium px-5 py-2.5 rounded-xl">Start a Conversation</a>
+        </div>
+        <!-- Pagination -->
+        <div id="conversations-pagination" class="hidden flex justify-center gap-1 mt-6 pb-2"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ──────────────── CONFIRM DELETE MODAL ──────────────── -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="confirm-modal-bg" class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeConfirmModal()"></div>
+    <div class="glass-darker rounded-2xl p-6 w-full max-w-sm relative z-10 shadow-2xl">
+      <div class="flex items-start gap-3 mb-4">
+        <div class="w-9 h-9 rounded-xl bg-red-900/30 border border-red-700/30 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+        </div>
+        <div>
+          <h3 class="font-semibold text-white" id="confirm-title">Delete item?</h3>
+          <p class="text-sm text-gray-400 mt-1" id="confirm-body">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:bg-white/5 transition-colors">Cancel</button>
+        <button id="confirm-delete-btn" onclick="executeDelete()" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white transition-colors">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────── TOAST ──────────────── -->
+  <div id="toast" role="alert" aria-live="polite" class="glass-darker rounded-xl px-4 py-3 flex items-center gap-2 shadow-2xl">
+    <svg id="toast-icon" class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+    </svg>
+    <span id="toast-msg" class="text-sm text-white"></span>
+  </div>
+
+  <!-- ═══════════════════════════ JAVASCRIPT ═══════════════════════════ -->
+  <script>
+  // ─── State ───────────────────────────────────────────────────────────
+  const state = {
+    websites: [],
+    conversations: [],
+    filteredWebsites: [],
+    filteredConversations: [],
+    activeTab: 'websites',
+    searchQuery: '',
+    websitePage: 1,
+    conversationPage: 1,
+    PAGE_SIZE: 20,
+    deleteTarget: null, // { type, id, el }
+  };
+
+  const $ = id => document.getElementById(id);
+
+  // ─── Init ─────────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', async () => {
+    showSkeletons();
+    await loadHistory();
+    setupSearch();
+  });
+
+  // ─── Load History ─────────────────────────────────────────────────────
+  async function loadHistory() {
+    try {
+      const res = await fetch('/api/history');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      state.websites = data.websites || [];
+      state.conversations = data.conversations || [];
+
+      applySearch(); // sets filtered arrays and renders
+      updateTabCounts();
+
+    } catch (err) {
+      hideSkeletons();
+      // Show error in both panels
+      showErrorState('websites', 'Failed to load history. Please refresh.');
+      showErrorState('conversations', 'Failed to load history. Please refresh.');
+    }
+  }
+
+  function updateTabCounts() {
+    const wCount = $('tab-websites-count');
+    const cCount = $('tab-conversations-count');
+    if (state.websites.length) {
+      wCount.textContent = state.websites.length;
+      wCount.classList.remove('hidden');
+    }
+    if (state.conversations.length) {
+      cCount.textContent = state.conversations.length;
+      cCount.classList.remove('hidden');
+    }
+  }
+
+  // ─── Search ───────────────────────────────────────────────────────────
+  function setupSearch() {
+    const input = $('search-input');
+    let debounceTimer;
+    input.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        state.searchQuery = input.value.trim().toLowerCase();
+        $('search-clear').classList.toggle('hidden', !state.searchQuery);
+        state.websitePage = 1;
+        state.conversationPage = 1;
+        applySearch();
+      }, 200);
+    });
+  }
+
+  function clearSearch() {
+    $('search-input').value = '';
+    $('search-clear').classList.add('hidden');
+    state.searchQuery = '';
+    state.websitePage = 1;
+    state.conversationPage = 1;
+    applySearch();
+  }
+
+  function applySearch() {
+    const q = state.searchQuery;
+
+    state.filteredWebsites = q
+      ? state.websites.filter(w =>
+          (w.domain || '').toLowerCase().includes(q) ||
+          (w.url || '').toLowerCase().includes(q)
+        )
+      : [...state.websites];
+
+    state.filteredConversations = q
+      ? state.conversations.filter(c =>
+          (c.title || '').toLowerCase().includes(q) ||
+          (c.domain || '').toLowerCase().includes(q)
+        )
+      : [...state.conversations];
+
+    hideSkeletons();
+    renderWebsites();
+    renderConversations();
+  }
+
+  // ─── Tab switching ────────────────────────────────────────────────────
+  function switchTab(tab) {
+    state.activeTab = tab;
+
+    ['websites', 'conversations'].forEach(t => {
+      $(`tab-${t}`).classList.toggle('active', t === tab);
+      $(`tab-${t}`).setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      $(`panel-${t}`).classList.toggle('hidden', t !== tab);
+    });
+  }
+
+  // ─── Skeleton helpers ─────────────────────────────────────────────────
+  function showSkeletons() {
+    // Websites skeleton: 4 cards
+    $('websites-skeleton').innerHTML = Array(4).fill('').map(() => `
+      <div class="glass rounded-2xl p-5 flex flex-col gap-3">
+        <div class="flex items-center gap-3">
+          <span class="skeleton w-10 h-10 rounded-lg flex-shrink-0"></span>
+          <div class="flex-1 flex flex-col gap-2">
+            <span class="skeleton h-3.5 w-40 block"></span>
+            <span class="skeleton h-2.5 w-56 block"></span>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-1">
+          <span class="skeleton h-2.5 w-20 rounded block"></span>
+          <span class="skeleton h-2.5 w-24 rounded block"></span>
+        </div>
+        <div class="flex gap-2 mt-1">
+          <span class="skeleton h-8 w-24 rounded-xl block"></span>
+          <span class="skeleton h-8 w-24 rounded-xl block"></span>
+        </div>
+      </div>
+    `).join('');
+    $('websites-skeleton').classList.remove('hidden');
+
+    // Conversations skeleton: 5 rows
+    $('conversations-skeleton').innerHTML = Array(5).fill('').map(() => `
+      <div class="glass rounded-xl p-4 flex items-center gap-4">
+        <span class="skeleton w-9 h-9 rounded-lg flex-shrink-0"></span>
+        <div class="flex-1 flex flex-col gap-1.5">
+          <span class="skeleton h-3.5 w-48 block"></span>
+          <span class="skeleton h-2.5 w-64 block"></span>
+        </div>
+        <span class="skeleton h-7 w-20 rounded-lg block flex-shrink-0"></span>
+      </div>
+    `).join('');
+    $('conversations-skeleton').classList.remove('hidden');
+  }
+
+  function hideSkeletons() {
+    $('websites-skeleton').classList.add('hidden');
+    $('conversations-skeleton').classList.add('hidden');
+  }
+
+  function showErrorState(panel, msg) {
+    const el = $(panel === 'websites' ? 'websites-empty' : 'conversations-empty');
+    const title = panel === 'websites' ? 'websites-empty-title' : 'conversations-empty-title';
+    const sub = panel === 'websites' ? 'websites-empty-sub' : 'conversations-empty-sub';
+    $(title).textContent = 'Something went wrong';
+    $(sub).textContent = msg;
+    el.classList.remove('hidden');
+    el.style.display = 'flex';
+  }
+
+  // ─── Render Websites ──────────────────────────────────────────────────
+  function renderWebsites() {
+    const grid = $('websites-grid');
+    const empty = $('websites-empty');
+    const pagination = $('websites-pagination');
+
+    const items = state.filteredWebsites;
+
+    if (!items.length) {
+      grid.classList.add('hidden');
+      grid.innerHTML = '';
+      pagination.classList.add('hidden');
+      empty.classList.remove('hidden');
+      empty.style.display = 'flex';
+      if (state.searchQuery) {
+        $('websites-empty-title').textContent = 'No results found';
+        $('websites-empty-sub').textContent = `No websites match "${state.searchQuery}"`;
+      } else {
+        $('websites-empty-title').textContent = 'No websites analyzed yet';
+        $('websites-empty-sub').textContent = 'Enter a URL in the workspace to get started';
+      }
+      return;
+    }
+
+    empty.classList.add('hidden');
+    grid.classList.remove('hidden');
+    grid.style.display = 'grid';
+
+    // Paginate
+    const totalPages = Math.ceil(items.length / state.PAGE_SIZE);
+    const page = Math.min(state.websitePage, totalPages);
+    const start = (page - 1) * state.PAGE_SIZE;
+    const pageItems = items.slice(start, start + state.PAGE_SIZE);
+
+    grid.innerHTML = pageItems.map(w => buildWebsiteCard(w)).join('');
+
+    // Pagination
+    if (totalPages > 1) {
+      pagination.classList.remove('hidden');
+      pagination.style.display = 'flex';
+      renderPagination('websites', page, totalPages);
+    } else {
+      pagination.classList.add('hidden');
+    }
+  }
+
+  function buildWebsiteCard(w) {
+    const faviconUrl = w.favicon || `https://www.google.com/s2/favicons?domain=${w.domain}&sz=64`;
+    const dateStr = w.analyzed_at ? formatDate(w.analyzed_at) : '—';
+    const pagesCount = w.pages_count ?? '—';
+    const truncatedUrl = truncate(w.url || '', 48);
+
+    return `
+      <div class="history-card glass rounded-2xl p-5 flex flex-col gap-3 border border-white/[0.06]" id="wcard-${w.id}">
+        <!-- Top row: favicon + domain + status -->
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-lg bg-gray-800 flex items-center justify-center flex-shrink-0 overflow-hidden">
+            <img
+              src="${escHtml(faviconUrl)}"
+              alt="${escHtml(w.domain)} favicon"
+              class="w-full h-full object-contain"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+            />
+            <span style="display:none" class="w-full h-full items-center justify-center">
+              <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3"/></svg>
+            </span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                class="font-semibold text-white text-sm cursor-pointer hover:text-violet-300 transition-colors website-name-display"
+                data-id="${escHtml(w.id)}"
+                title="Click to rename"
+                onclick="startRename('website', '${escHtml(w.id)}', this)"
+              >${escHtml(w.domain || w.url)}</span>
+            </div>
+            <p class="text-xs text-gray-500 truncate mt-0.5" title="${escHtml(w.url)}">${escHtml(truncatedUrl)}</p>
+          </div>
+          <!-- Icon actions -->
+          <div class="flex items-center gap-1 flex-shrink-0 -mt-0.5">
+            <button
+              class="icon-btn"
+              onclick="startRename('website', '${escHtml(w.id)}', this.closest('.history-card').querySelector('.website-name-display'))"
+              title="Rename"
+              aria-label="Rename website"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+            </button>
+            <button
+              class="icon-btn danger"
+              onclick="promptDelete('website', '${escHtml(w.id)}', '${escHtml(w.domain || w.url)}')"
+              title="Delete"
+              aria-label="Delete website"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="flex items-center gap-3 text-xs text-gray-500">
+          <span class="flex items-center gap-1">
+            <svg class="w-3 h-3 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            ${pagesCount} pages
+          </span>
+          <span class="text-gray-700">·</span>
+          <span class="flex items-center gap-1">
+            <svg class="w-3 h-3 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5"/></svg>
+            ${dateStr}
+          </span>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex items-center gap-2 mt-1">
+          <a
+            href="/workspace?id=${escHtml(w.id)}"
+            class="btn-violet flex-1 text-white text-xs font-medium px-3 py-2 rounded-xl flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
+            Open Chat
+          </a>
+          <a
+            href="/website/${escHtml(w.id)}"
+            class="flex-1 glass border border-white/[0.08] text-gray-300 text-xs font-medium px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 hover:bg-white/5 hover:text-white transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            View Details
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
+  // ─── Render Conversations ─────────────────────────────────────────────
+  function renderConversations() {
+    const list = $('conversations-list');
+    const empty = $('conversations-empty');
+    const pagination = $('conversations-pagination');
+
+    const items = state.filteredConversations;
+
+    if (!items.length) {
+      list.classList.add('hidden');
+      list.innerHTML = '';
+      pagination.classList.add('hidden');
+      empty.classList.remove('hidden');
+      empty.style.display = 'flex';
+      if (state.searchQuery) {
+        $('conversations-empty-title').textContent = 'No results found';
+        $('conversations-empty-sub').textContent = `No conversations match "${state.searchQuery}"`;
+      } else {
+        $('conversations-empty-title').textContent = 'No conversations yet';
+        $('conversations-empty-sub').textContent = 'Start chatting with an analyzed website';
+      }
+      return;
+    }
+
+    empty.classList.add('hidden');
+    list.classList.remove('hidden');
+    list.style.display = 'flex';
+
+    const totalPages = Math.ceil(items.length / state.PAGE_SIZE);
+    const page = Math.min(state.conversationPage, totalPages);
+    const start = (page - 1) * state.PAGE_SIZE;
+    const pageItems = items.slice(start, start + state.PAGE_SIZE);
+
+    list.innerHTML = pageItems.map(c => buildConversationRow(c)).join('');
+
+    if (totalPages > 1) {
+      pagination.classList.remove('hidden');
+      pagination.style.display = 'flex';
+      renderPagination('conversations', page, totalPages);
+    } else {
+      pagination.classList.add('hidden');
+    }
+  }
+
+  function buildConversationRow(c) {
+    const faviconUrl = c.favicon || `https://www.google.com/s2/favicons?domain=${c.domain}&sz=64`;
+    const title = c.title || c.first_message || 'Untitled Conversation';
+    const msgCount = c.message_count ?? '—';
+    const dateStr = c.updated_at ? formatRelativeTime(c.updated_at) : '—';
+
+    return `
+      <div class="history-card glass rounded-xl px-4 py-3.5 flex items-center gap-3 border border-white/[0.06] fade-in" id="ccard-${c.id}">
+        <!-- Favicon -->
+        <div class="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center flex-shrink-0 overflow-hidden">
+          <img
+            src="${escHtml(faviconUrl)}"
+            alt="${escHtml(c.domain)} favicon"
+            class="w-full h-full object-contain"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='block'"
+          />
+          <svg style="display:none" class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747"/></svg>
+        </div>
+
+        <!-- Info -->
+        <div class="flex-1 min-w-0">
+          <div
+            class="conversation-title-display text-sm font-semibold text-white truncate cursor-pointer hover:text-violet-300 transition-colors"
+            data-id="${escHtml(c.id)}"
+            onclick="startRename('conversation', '${escHtml(c.id)}', this)"
+            title="${escHtml(title)} — click to rename"
+          >${escHtml(title)}</div>
+          <div class="flex items-center gap-2 mt-0.5 text-[11px] text-gray-500">
+            <span>${escHtml(c.domain || '—')}</span>
+            <span class="text-gray-700">·</span>
+            <span>${msgCount} messages</span>
+            <span class="text-gray-700">·</span>
+            <span>${dateStr}</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <a
+            href="/workspace?id=${escHtml(c.website_id)}&conversation=${escHtml(c.id)}"
+            class="btn-violet text-white text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1"
+          >
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg>
+            Continue
+          </a>
+          <button
+            class="icon-btn"
+            onclick="startRename('conversation', '${escHtml(c.id)}', this.closest('[id^=ccard]').querySelector('.conversation-title-display'))"
+            title="Rename"
+            aria-label="Rename conversation"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+          </button>
+          <button
+            class="icon-btn danger"
+            onclick="promptDelete('conversation', '${escHtml(c.id)}', '${escHtml(title)}')"
+            title="Delete"
+            aria-label="Delete conversation"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ─── Pagination ───────────────────────────────────────────────────────
+  function renderPagination(type, current, total) {
+    const container = $(`${type}-pagination`);
+    const buttons = [];
+
+    // Prev
+    buttons.push(`<button class="page-btn" ${current === 1 ? 'disabled' : ''} onclick="goToPage('${type}', ${current - 1})" aria-label="Previous page">
+      <svg class="w-3.5 h-3.5 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+    </button>`);
+
+    // Page numbers (show up to 7 centered around current)
+    let start = Math.max(1, current - 3);
+    let end   = Math.min(total, start + 6);
+    start = Math.max(1, end - 6);
+
+    if (start > 1) {
+      buttons.push(`<button class="page-btn" onclick="goToPage('${type}', 1)">1</button>`);
+      if (start > 2) buttons.push(`<span class="page-btn opacity-40 cursor-default">…</span>`);
+    }
+    for (let i = start; i <= end; i++) {
+      buttons.push(`<button class="page-btn ${i === current ? 'active' : ''}" onclick="goToPage('${type}', ${i})">${i}</button>`);
+    }
+    if (end < total) {
+      if (end < total - 1) buttons.push(`<span class="page-btn opacity-40 cursor-default">…</span>`);
+      buttons.push(`<button class="page-btn" onclick="goToPage('${type}', ${total})">${total}</button>`);
+    }
+
+    // Next
+    buttons.push(`<button class="page-btn" ${current === total ? 'disabled' : ''} onclick="goToPage('${type}', ${current + 1})" aria-label="Next page">
+      <svg class="w-3.5 h-3.5 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+    </button>`);
+
+    container.innerHTML = buttons.join('');
+  }
+
+  function goToPage(type, page) {
+    if (type === 'websites') {
+      state.websitePage = page;
+      renderWebsites();
+    } else {
+      state.conversationPage = page;
+      renderConversations();
+    }
+    // Scroll top of content
+    document.querySelector('.flex-1.overflow-y-auto').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ─── Rename (inline edit) ─────────────────────────────────────────────
+  function startRename(type, id, displayEl) {
+    if (!displayEl) return;
+    const currentName = displayEl.textContent.trim();
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = currentName;
+    input.className = 'rename-input';
+    input.setAttribute('aria-label', 'Rename');
+
+    displayEl.style.display = 'none';
+    displayEl.parentNode.insertBefore(input, displayEl);
+    input.focus();
+    input.select();
+
+    const save = async () => {
+      const newName = input.value.trim();
+      input.remove();
+      displayEl.style.display = '';
+
+      if (!newName || newName === currentName) return;
+
+      displayEl.textContent = newName;
+
+      try {
+        const endpoint = type === 'website'
+          ? `/api/website/${id}/rename`
+          : `/api/conversation/${id}/rename`;
+        const res = await fetch(endpoint, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: newName }),
+        });
+        if (!res.ok) throw new Error();
+        showToast('Renamed successfully', 'success');
+
+        // Update in state
+        if (type === 'website') {
+          const item = state.websites.find(w => String(w.id) === String(id));
+          if (item) item.domain = newName;
+        } else {
+          const item = state.conversations.find(c => String(c.id) === String(id));
+          if (item) item.title = newName;
+        }
+      } catch {
+        displayEl.textContent = currentName;
+        showToast('Failed to rename. Please try again.', 'error');
+      }
+    };
+
+    input.addEventListener('blur', save);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+      if (e.key === 'Escape') { input.value = currentName; input.blur(); }
+    });
+  }
+
+  // ─── Delete ───────────────────────────────────────────────────────────
+  function promptDelete(type, id, label) {
+    state.deleteTarget = { type, id, label };
+    $('confirm-title').textContent = type === 'website'
+      ? `Delete "${label}"?`
+      : `Delete conversation?`;
+    $('confirm-body').textContent = type === 'website'
+      ? `This will permanently delete the website and all its conversations. This cannot be undone.`
+      : `This will permanently delete "${label}". This cannot be undone.`;
+    $('confirm-modal').classList.remove('hidden');
+  }
+
+  function closeConfirmModal() {
+    $('confirm-modal').classList.add('hidden');
+    state.deleteTarget = null;
+  }
+
+  async function executeDelete() {
+    const target = state.deleteTarget;
+    if (!target) return;
+
+    const btn = $('confirm-delete-btn');
+    btn.textContent = 'Deleting…';
+    btn.disabled = true;
+
+    try {
+      const endpoint = target.type === 'website'
+        ? `/api/website/${target.id}`
+        : `/api/conversation/${target.id}`;
+
+      const res = await fetch(endpoint, { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+
+      closeConfirmModal();
+
+      // Remove from state + re-render
+      if (target.type === 'website') {
+        state.websites = state.websites.filter(w => String(w.id) !== String(target.id));
+      } else {
+        state.conversations = state.conversations.filter(c => String(c.id) !== String(target.id));
+      }
+
+      applySearch();
+      updateTabCounts();
+      showToast('Deleted successfully', 'success');
+
+    } catch {
+      showToast('Delete failed. Please try again.', 'error');
+    } finally {
+      btn.textContent = 'Delete';
+      btn.disabled = false;
+    }
+  }
+
+  // ─── Logout ───────────────────────────────────────────────────────────
+  function handleLogout() {
+    fetch('/api/auth/logout', {method:'POST'}).finally(() => { window.location.href = '/'; });
+  }
+
+  // ─── Toast ────────────────────────────────────────────────────────────
+  let toastTimer = null;
+  function showToast(msg, type = 'success') {
+    const toast = $('toast');
+    const icon  = $('toast-icon');
+    $('toast-msg').textContent = msg;
+
+    if (type === 'error') {
+      icon.className = 'w-4 h-4 text-red-400 flex-shrink-0';
+      icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>`;
+    } else {
+      icon.className = 'w-4 h-4 text-emerald-400 flex-shrink-0';
+      icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>`;
+    }
+
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  // ─── Utilities ────────────────────────────────────────────────────────
+  function escHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function truncate(str, max) {
+    return str.length > max ? str.slice(0, max) + '…' : str;
+  }
+
+  function formatDate(dateStr) {
+    try {
+      return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(dateStr));
+    } catch { return '—'; }
+  }
+
+  function formatRelativeTime(dateStr) {
+    try {
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 30) return `${days}d ago`;
+      return formatDate(dateStr);
+    } catch { return '—'; }
+  }
+  </script>
+</body>
+</html>

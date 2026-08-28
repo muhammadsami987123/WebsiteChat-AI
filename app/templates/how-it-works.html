@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How it Works — WebsiteChat AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        .glass {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .glass-dark {
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            transition: all 0.3s ease;
+        }
+        .gradient-btn:hover {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.4);
+        }
+        .hero-glow {
+            background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.25), transparent);
+        }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+        .animate-fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .animate-fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .navbar-scrolled {
+            background: rgba(3,7,18,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .step-line {
+            background: linear-gradient(180deg, rgba(124,58,237,0.6), rgba(79,70,229,0.2));
+            width: 2px;
+        }
+        .step-badge {
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        }
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+        }
+        .faq-content.open {
+            max-height: 500px;
+        }
+        .faq-chevron {
+            transition: transform 0.3s ease;
+        }
+        .faq-chevron.open {
+            transform: rotate(180deg);
+        }
+        .tech-tag {
+            background: rgba(124,58,237,0.15);
+            border: 1px solid rgba(124,58,237,0.25);
+            color: #a78bfa;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+<!-- NAVBAR -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <a href="/" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                </div>
+                <span class="text-white font-bold text-lg tracking-tight">WebsiteChat <span class="gradient-text">AI</span></span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="/#features" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">Features</a>
+                <a href="/how-it-works" class="text-white text-sm font-medium">How it Works</a>
+                <a href="/about" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">About</a>
+                <a href="/contact" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">Contact</a>
+            </div>
+
+            <div class="hidden md:flex items-center gap-3">
+                {% if user %}
+                <a href="/workspace" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-semibold">Dashboard</a>
+                {% else %}
+                <a href="/login" class="text-gray-300 hover:text-white text-sm font-medium transition-colors px-4 py-2 rounded-lg border border-gray-700 hover:border-gray-500">Sign In</a>
+                <a href="/signup" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-semibold">Get Started</a>
+                {% endif %}
+            </div>
+
+            <button id="mobile-menu-btn" class="md:hidden text-gray-400 hover:text-white p-2">
+                <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden glass-dark border-t border-gray-800">
+        <div class="px-4 py-4 space-y-3">
+            <a href="/#features" class="block text-gray-300 hover:text-white text-sm font-medium py-2">Features</a>
+            <a href="/how-it-works" class="block text-white text-sm font-medium py-2">How it Works</a>
+            <a href="/about" class="block text-gray-300 hover:text-white text-sm font-medium py-2">About</a>
+            <a href="/contact" class="block text-gray-300 hover:text-white text-sm font-medium py-2">Contact</a>
+            <div class="pt-2 flex flex-col gap-2">
+                {% if user %}
+                <a href="/workspace" class="gradient-btn text-white px-4 py-2.5 rounded-lg text-sm font-semibold text-center">Dashboard</a>
+                {% else %}
+                <a href="/login" class="text-gray-300 text-sm font-medium py-2.5 rounded-lg border border-gray-700 text-center">Sign In</a>
+                <a href="/signup" class="gradient-btn text-white px-4 py-2.5 rounded-lg text-sm font-semibold text-center">Get Started Free</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-glow pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-5" style="background-image: linear-gradient(rgba(139,92,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.3) 1px, transparent 1px); background-size: 60px 60px;"></div>
+    <div class="max-w-4xl mx-auto text-center relative">
+        <div class="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm text-violet-400 font-medium mb-8">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            Complete Walkthrough
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight mb-6">
+            How <span class="gradient-text">WebsiteChat AI</span><br>Works
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">
+            A deep dive into every step — from pasting a URL to getting intelligent, sourced answers in seconds.
+        </p>
+    </div>
+</section>
+
+<!-- STEP-BY-STEP -->
+<section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-14 animate-fade-up">
+            <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-4">The Process</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">From URL to conversation</h2>
+            <p class="text-gray-400">Six carefully engineered steps that happen in seconds so you can focus on asking, not waiting.</p>
+        </div>
+
+        <div class="relative">
+            <!-- Step 1 -->
+            <div class="flex gap-6 sm:gap-10 mb-0 animate-fade-up">
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 step-badge rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 z-10">1</div>
+                    <div class="step-line flex-1 mt-3 mb-0"></div>
+                </div>
+                <div class="pb-12 flex-1">
+                    <div class="glass card-hover rounded-2xl p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-violet-600/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-2">You Enter a URL</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed mb-4">Paste any publicly accessible website URL into the input field on your workspace. It can be a homepage, a specific article, documentation, a product page — anything. WebsiteChat AI handles the rest automatically.</p>
+                                <div class="glass rounded-xl px-4 py-3 flex items-center gap-3">
+                                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"/>
+                                    </svg>
+                                    <span class="text-gray-400 text-sm font-mono">https://docs.stripe.com</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flex gap-6 sm:gap-10 mb-0 animate-fade-up">
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 step-badge rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 z-10">2</div>
+                    <div class="step-line flex-1 mt-3"></div>
+                </div>
+                <div class="pb-12 flex-1">
+                    <div class="glass card-hover rounded-2xl p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-2">Multi-Page Crawling</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed mb-4">Our crawler visits the URL and discovers all linked pages within the same domain. It renders JavaScript, handles pagination, follows sitemaps, and intelligently prioritizes the most important content. Pages are crawled in parallel for speed.</p>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div class="glass rounded-lg p-3 text-center">
+                                        <div class="text-violet-400 font-bold text-sm">142</div>
+                                        <div class="text-gray-600 text-xs">Pages crawled</div>
+                                    </div>
+                                    <div class="glass rounded-lg p-3 text-center">
+                                        <div class="text-blue-400 font-bold text-sm">8.2s</div>
+                                        <div class="text-gray-600 text-xs">Crawl time</div>
+                                    </div>
+                                    <div class="glass rounded-lg p-3 text-center">
+                                        <div class="text-emerald-400 font-bold text-sm">100%</div>
+                                        <div class="text-gray-600 text-xs">JS rendered</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="flex gap-6 sm:gap-10 mb-0 animate-fade-up">
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 step-badge rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 z-10">3</div>
+                    <div class="step-line flex-1 mt-3"></div>
+                </div>
+                <div class="pb-12 flex-1">
+                    <div class="glass card-hover rounded-2xl p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-emerald-600/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-2">Content Extraction & Cleaning</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed mb-3">Raw HTML is stripped of ads, navigation, footers, and boilerplate. Only meaningful content — headings, paragraphs, lists, tables, code blocks, and metadata — is retained. Content is then split into semantically coherent chunks.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-tag text-xs px-2.5 py-1 rounded-full">HTML parsing</span>
+                                    <span class="tech-tag text-xs px-2.5 py-1 rounded-full">Boilerplate removal</span>
+                                    <span class="tech-tag text-xs px-2.5 py-1 rounded-full">Semantic chunking</span>
+                                    <span class="tech-tag text-xs px-2.5 py-1 rounded-full">Table extraction</span>
+                                    <span class="tech-tag text-xs px-2.5 py-1 rounded-full">Code block handling</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="flex gap-6 sm:gap-10 mb-0 animate-fade-up">
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 step-badge rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 z-10">4</div>
+                    <div class="step-line flex-1 mt-3"></div>
+                </div>
+                <div class="pb-12 flex-1">
+                    <div class="glass card-hover rounded-2xl p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-pink-600/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-2">Vector Embedding & Indexing</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed">Each content chunk is transformed into a dense vector embedding using a high-dimensional language model. These vectors capture semantic meaning — not just keywords. The embeddings are stored in a vector database optimized for millisecond-latency similarity search at scale.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="flex gap-6 sm:gap-10 mb-0 animate-fade-up">
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 step-badge rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 z-10">5</div>
+                    <div class="step-line flex-1 mt-3"></div>
+                </div>
+                <div class="pb-12 flex-1">
+                    <div class="glass card-hover rounded-2xl p-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-yellow-600/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-2">Semantic Retrieval</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed">When you ask a question, it is also embedded into a vector and compared against all indexed chunks using approximate nearest-neighbor search. The top most relevant chunks are retrieved — regardless of whether they share exact keywords with your question. This enables understanding of intent and meaning.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="flex gap-6 sm:gap-10 animate-fade-up">
+                <div class="flex flex-col items-center">
+                    <div class="w-12 h-12 step-badge rounded-2xl flex items-center justify-center text-white font-bold text-base flex-shrink-0 z-10">6</div>
+                </div>
+                <div class="pb-4 flex-1">
+                    <div class="glass card-hover rounded-2xl p-6" style="border-color: rgba(139,92,246,0.25);">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-teal-600/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-2">LLM Generation with Citations</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed mb-3">The retrieved chunks are passed to a large language model as context. The LLM synthesizes a clear, accurate, conversational answer — grounded entirely in what the website actually says. Every factual claim includes a citation linking back to the source page. Responses stream in real time.</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-tag text-xs px-2.5 py-1 rounded-full">RAG pipeline</span>
+                                    <span class="tech-tag text-xs px-2.5 py-1 rounded-full">Source citations</span>
+                                    <span class="tech-tag text-xs px-2.5 py-1 rounded-full">Streaming output</span>
+                                    <span class="tech-tag text-xs px-2.5 py-1 rounded-full">Conversation memory</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TECHNICAL DETAILS -->
+<section class="py-20 px-4 sm:px-6 lg:px-8 relative">
+    <div class="absolute inset-0 hero-glow opacity-40"></div>
+    <div class="max-w-5xl mx-auto relative">
+        <div class="text-center mb-14 animate-fade-up">
+            <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-4">Technical Details</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">What's under the hood</h2>
+            <p class="text-gray-400 max-w-lg mx-auto">The stack and specifications that make WebsiteChat AI fast, reliable, and accurate at scale.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="text-xs text-violet-400 font-semibold tracking-widest uppercase mb-3">Crawling</div>
+                <ul class="space-y-2.5 text-sm text-gray-400">
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">-</span> Headless Chrome rendering</li>
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">-</span> Sitemap & robots.txt compliance</li>
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">-</span> Parallel async crawling</li>
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">-</span> Rate-limit respecting</li>
+                    <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">-</span> Up to 500 pages per domain</li>
+                </ul>
+            </div>
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="text-xs text-blue-400 font-semibold tracking-widest uppercase mb-3">Embeddings</div>
+                <ul class="space-y-2.5 text-sm text-gray-400">
+                    <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5">-</span> 1536-dimensional vectors</li>
+                    <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5">-</span> Multilingual support (50+ langs)</li>
+                    <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5">-</span> Semantic chunking (512 tokens)</li>
+                    <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5">-</span> Overlap for context continuity</li>
+                    <li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5">-</span> Batch processing at scale</li>
+                </ul>
+            </div>
+            <div class="glass card-hover rounded-2xl p-6 animate-fade-up">
+                <div class="text-xs text-emerald-400 font-semibold tracking-widest uppercase mb-3">Generation</div>
+                <ul class="space-y-2.5 text-sm text-gray-400">
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 mt-0.5">-</span> State-of-the-art LLM backend</li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 mt-0.5">-</span> Server-sent event streaming</li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 mt-0.5">-</span> Multi-turn conversation memory</li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 mt-0.5">-</span> Hallucination guards</li>
+                    <li class="flex items-start gap-2"><span class="text-emerald-400 mt-0.5">-</span> Automatic source attribution</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-14 animate-fade-up">
+            <p class="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-4">FAQ</p>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Frequently asked questions</h2>
+            <p class="text-gray-400">Everything you need to know about WebsiteChat AI.</p>
+        </div>
+
+        <div class="space-y-3 animate-fade-up" id="faq-list">
+
+            <div class="glass rounded-2xl overflow-hidden faq-item">
+                <button class="w-full text-left px-6 py-5 flex items-center justify-between gap-4 faq-trigger">
+                    <span class="text-white font-medium text-sm">What kinds of websites does WebsiteChat AI support?</span>
+                    <svg class="w-5 h-5 text-gray-400 flex-shrink-0 faq-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div class="faq-content px-6">
+                    <p class="text-gray-400 text-sm leading-relaxed pb-5">WebsiteChat AI works with virtually any publicly accessible website — blogs, documentation sites, e-commerce stores, news outlets, corporate sites, knowledge bases, and more. We support JavaScript-rendered pages including React, Vue, and Next.js apps. The only limitation is websites behind authentication or paywalls that we cannot access.</p>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl overflow-hidden faq-item">
+                <button class="w-full text-left px-6 py-5 flex items-center justify-between gap-4 faq-trigger">
+                    <span class="text-white font-medium text-sm">How long does it take to analyze a website?</span>
+                    <svg class="w-5 h-5 text-gray-400 flex-shrink-0 faq-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div class="faq-content px-6">
+                    <p class="text-gray-400 text-sm leading-relaxed pb-5">Most websites are ready to chat within 30–60 seconds. Small sites (under 20 pages) are often ready in under 15 seconds. Large sites with hundreds of pages may take 2–3 minutes. You'll see a real-time progress indicator while the AI works. Once indexed, the website stays in your workspace and you never have to wait again for repeat visits.</p>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl overflow-hidden faq-item">
+                <button class="w-full text-left px-6 py-5 flex items-center justify-between gap-4 faq-trigger">
+                    <span class="text-white font-medium text-sm">How accurate are the answers?</span>
+                    <svg class="w-5 h-5 text-gray-400 flex-shrink-0 faq-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div class="faq-content px-6">
+                    <p class="text-gray-400 text-sm leading-relaxed pb-5">Extremely accurate for questions answerable from the website's content. Our RAG architecture ensures answers are grounded in actual retrieved text — not generated from the model's training data. Every answer includes source links so you can verify exactly where the information came from. If the website doesn't contain the answer, the AI will say so clearly rather than making something up.</p>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl overflow-hidden faq-item">
+                <button class="w-full text-left px-6 py-5 flex items-center justify-between gap-4 faq-trigger">
+                    <span class="text-white font-medium text-sm">Is my data private? Do you use my queries to train models?</span>
+                    <svg class="w-5 h-5 text-gray-400 flex-shrink-0 faq-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div class="faq-content px-6">
+                    <p class="text-gray-400 text-sm leading-relaxed pb-5">Absolutely not. Your queries, conversations, and crawled content are never used to train any AI model — ours or third-party. All data is encrypted in transit and at rest. Your indexed websites are private to your account by default. We maintain a strict zero-data-retention policy for enterprise customers, and all processing can optionally be region-locked.</p>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl overflow-hidden faq-item">
+                <button class="w-full text-left px-6 py-5 flex items-center justify-between gap-4 faq-trigger">
+                    <span class="text-white font-medium text-sm">Can I analyze websites in languages other than English?</span>
+                    <svg class="w-5 h-5 text-gray-400 flex-shrink-0 faq-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div class="faq-content px-6">
+                    <p class="text-gray-400 text-sm leading-relaxed pb-5">Yes. Our embedding models support 50+ languages natively, and the LLM can both comprehend and respond in the website's language. You can also ask questions in English about a non-English website and receive answers in English — the system handles cross-lingual retrieval seamlessly.</p>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl overflow-hidden faq-item">
+                <button class="w-full text-left px-6 py-5 flex items-center justify-between gap-4 faq-trigger">
+                    <span class="text-white font-medium text-sm">Is there a limit on the number of websites I can analyze?</span>
+                    <svg class="w-5 h-5 text-gray-400 flex-shrink-0 faq-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div class="faq-content px-6">
+                    <p class="text-gray-400 text-sm leading-relaxed pb-5">The free tier includes 5 website analyses per month with up to 50 pages each. Paid plans include unlimited analyses with expanded page limits per site. All indexed websites persist in your workspace library so you can return and continue conversations at any time without re-crawling.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto">
+        <div class="glass rounded-3xl p-10 sm:p-14 text-center animate-fade-up" style="background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(79,70,229,0.08)); border-color: rgba(139,92,246,0.2);">
+            <h2 class="text-3xl sm:text-4xl font-black text-white mb-4">Ready to get started?</h2>
+            <p class="text-gray-400 mb-8 max-w-lg mx-auto">Sign up in seconds, paste your first URL, and ask a question. No setup, no credit card, no friction.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/signup" class="gradient-btn text-white px-8 py-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+                    Start for Free
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </a>
+                <a href="/contact" class="glass text-gray-300 hover:text-white px-8 py-4 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center">
+                    Talk to Us
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-gray-800 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+            <div class="lg:col-span-1">
+                <a href="/" class="flex items-center gap-2.5 mb-4">
+                    <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                        </svg>
+                    </div>
+                    <span class="text-white font-bold text-base">WebsiteChat <span class="gradient-text">AI</span></span>
+                </a>
+                <p class="text-gray-500 text-sm leading-relaxed">Chat intelligently with any website using advanced AI.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Product</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="/#features" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Features</a></li>
+                    <li><a href="/how-it-works" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">How it Works</a></li>
+                    <li><a href="/signup" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Get Started</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Company</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="/about" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">About</a></li>
+                    <li><a href="/contact" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Contact</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Blog</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Legal</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Privacy Policy</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Terms of Service</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Cookie Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-gray-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-gray-600 text-sm">&copy; 2025 WebsiteChat AI. All rights reserved.</p>
+            <p class="text-gray-600 text-sm">Built with care for knowledge workers everywhere.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('navbar-scrolled', window.scrollY > 20);
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+    mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        hamburgerIcon.classList.toggle('hidden', !isOpen);
+        closeIcon.classList.toggle('hidden', isOpen);
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-trigger').forEach(trigger => {
+        trigger.addEventListener('click', () => {
+            const item = trigger.closest('.faq-item');
+            const content = item.querySelector('.faq-content');
+            const chevron = trigger.querySelector('.faq-chevron');
+            const isOpen = content.classList.contains('open');
+
+            // Close all
+            document.querySelectorAll('.faq-content').forEach(c => c.classList.remove('open'));
+            document.querySelectorAll('.faq-chevron').forEach(c => c.classList.remove('open'));
+
+            if (!isOpen) {
+                content.classList.add('open');
+                chevron.classList.add('open');
+            }
+        });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.animate-fade-up').forEach((el, i) => {
+        el.style.transitionDelay = `${(i % 5) * 80}ms`;
+        observer.observe(el);
+    });
+</script>
+</body>
+</html>

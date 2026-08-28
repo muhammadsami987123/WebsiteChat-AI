@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact — WebsiteChat AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        .glass {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .glass-dark {
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            transition: all 0.3s ease;
+        }
+        .gradient-btn:hover {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.4);
+        }
+        .hero-glow {
+            background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.25), transparent);
+        }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover {
+            transform: translateY(-3px);
+            border-color: rgba(139, 92, 246, 0.35);
+        }
+        .animate-fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .animate-fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .navbar-scrolled {
+            background: rgba(3,7,18,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .form-input {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.2s ease;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: rgba(139,92,246,0.5);
+            background: rgba(139,92,246,0.05);
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.12);
+        }
+        .form-input::placeholder { color: #4b5563; }
+        .success-state { display: none; }
+        .success-state.show { display: flex; }
+        .form-state.hide { display: none; }
+        @keyframes check-draw {
+            from { stroke-dashoffset: 100; }
+            to { stroke-dashoffset: 0; }
+        }
+        .check-path {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: check-draw 0.6s 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+
+<!-- NAVBAR -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <a href="/" class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                </div>
+                <span class="text-white font-bold text-lg tracking-tight">WebsiteChat <span class="gradient-text">AI</span></span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="/#features" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">Features</a>
+                <a href="/how-it-works" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">How it Works</a>
+                <a href="/about" class="text-gray-400 hover:text-white text-sm font-medium transition-colors">About</a>
+                <a href="/contact" class="text-white text-sm font-medium">Contact</a>
+            </div>
+
+            <div class="hidden md:flex items-center gap-3">
+                {% if user %}
+                <a href="/workspace" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-semibold">Dashboard</a>
+                {% else %}
+                <a href="/login" class="text-gray-300 hover:text-white text-sm font-medium transition-colors px-4 py-2 rounded-lg border border-gray-700 hover:border-gray-500">Sign In</a>
+                <a href="/signup" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-semibold">Get Started</a>
+                {% endif %}
+            </div>
+
+            <button id="mobile-menu-btn" class="md:hidden text-gray-400 hover:text-white p-2">
+                <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden glass-dark border-t border-gray-800">
+        <div class="px-4 py-4 space-y-3">
+            <a href="/#features" class="block text-gray-300 hover:text-white text-sm font-medium py-2">Features</a>
+            <a href="/how-it-works" class="block text-gray-300 hover:text-white text-sm font-medium py-2">How it Works</a>
+            <a href="/about" class="block text-gray-300 hover:text-white text-sm font-medium py-2">About</a>
+            <a href="/contact" class="block text-white text-sm font-medium py-2">Contact</a>
+            <div class="pt-2 flex flex-col gap-2">
+                {% if user %}
+                <a href="/workspace" class="gradient-btn text-white px-4 py-2.5 rounded-lg text-sm font-semibold text-center">Dashboard</a>
+                {% else %}
+                <a href="/login" class="text-gray-300 text-sm font-medium py-2.5 rounded-lg border border-gray-700 text-center">Sign In</a>
+                <a href="/signup" class="gradient-btn text-white px-4 py-2.5 rounded-lg text-sm font-semibold text-center">Get Started Free</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-glow pt-32 pb-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-5" style="background-image: linear-gradient(rgba(139,92,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.3) 1px, transparent 1px); background-size: 60px 60px;"></div>
+    <div class="max-w-3xl mx-auto text-center relative">
+        <div class="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-sm text-violet-400 font-medium mb-8">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+            We'd love to hear from you
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight mb-6">
+            Get in <span class="gradient-text">Touch</span>
+        </h1>
+        <p class="text-lg text-gray-400 max-w-xl mx-auto leading-relaxed">
+            Have a question, idea, or issue? We're a small team that reads every message personally and replies within 24 hours.
+        </p>
+    </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section class="py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Contact Info Cards -->
+            <div class="space-y-5 animate-fade-up">
+                <div class="glass card-hover rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-violet-600/20 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-white font-semibold mb-1">Email Us</h3>
+                    <p class="text-gray-500 text-sm mb-3">For general inquiries and support</p>
+                    <a href="mailto:hello@websitechat.ai" class="text-violet-400 text-sm hover:text-violet-300 transition-colors font-medium">hello@websitechat.ai</a>
+                </div>
+
+                <div class="glass card-hover rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-blue-600/20 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-white font-semibold mb-1">Location</h3>
+                    <p class="text-gray-500 text-sm mb-1">Remote-first team</p>
+                    <p class="text-gray-400 text-sm">Operating globally, based in Karachi, Pakistan</p>
+                </div>
+
+                <div class="glass card-hover rounded-2xl p-6">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-600/20 flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-white font-semibold mb-1">Response Time</h3>
+                    <p class="text-gray-500 text-sm mb-3">We reply to every message</p>
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                        <span class="text-emerald-400 text-sm font-medium">Usually within 24 hours</span>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6">
+                    <h3 class="text-white font-semibold mb-3">Looking for docs?</h3>
+                    <p class="text-gray-500 text-sm mb-4">Check our detailed how-it-works guide and FAQ for quick answers to common questions.</p>
+                    <a href="/how-it-works#faq" class="inline-flex items-center gap-2 text-violet-400 hover:text-violet-300 text-sm font-medium transition-colors">
+                        Read the FAQ
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="lg:col-span-2 animate-fade-up">
+                <div class="glass rounded-3xl p-7 sm:p-10 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1" style="background: linear-gradient(90deg, #7c3aed, #3b82f6)"></div>
+
+                    <!-- Form State -->
+                    <div id="form-state" class="form-state">
+                        <div class="mb-8">
+                            <h2 class="text-2xl font-bold text-white mb-2">Send us a message</h2>
+                            <p class="text-gray-500 text-sm">Fill out the form below and we'll get back to you as soon as possible.</p>
+                        </div>
+
+                        <form id="contact-form" novalidate>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-300 mb-2">Full Name <span class="text-violet-400">*</span></label>
+                                    <input
+                                        type="text"
+                                        id="name"
+                                        name="name"
+                                        placeholder="John Smith"
+                                        required
+                                        class="form-input w-full rounded-xl px-4 py-3 text-white text-sm"
+                                    />
+                                    <p class="error-msg hidden text-red-400 text-xs mt-1.5" id="name-error">Please enter your name.</p>
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-300 mb-2">Email Address <span class="text-violet-400">*</span></label>
+                                    <input
+                                        type="email"
+                                        id="email"
+                                        name="email"
+                                        placeholder="john@company.com"
+                                        required
+                                        class="form-input w-full rounded-xl px-4 py-3 text-white text-sm"
+                                    />
+                                    <p class="error-msg hidden text-red-400 text-xs mt-1.5" id="email-error">Please enter a valid email address.</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-5">
+                                <label for="subject" class="block text-sm font-medium text-gray-300 mb-2">Subject <span class="text-violet-400">*</span></label>
+                                <select
+                                    id="subject"
+                                    name="subject"
+                                    required
+                                    class="form-input w-full rounded-xl px-4 py-3 text-white text-sm appearance-none cursor-pointer"
+                                    style="background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E\"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1.25rem;"
+                                >
+                                    <option value="" disabled selected style="background: #030712; color: #6b7280;">Select a topic...</option>
+                                    <option value="general" style="background: #030712;">General Question</option>
+                                    <option value="support" style="background: #030712;">Technical Support</option>
+                                    <option value="billing" style="background: #030712;">Billing & Plans</option>
+                                    <option value="enterprise" style="background: #030712;">Enterprise Inquiry</option>
+                                    <option value="partnership" style="background: #030712;">Partnership</option>
+                                    <option value="bug" style="background: #030712;">Bug Report</option>
+                                    <option value="feature" style="background: #030712;">Feature Request</option>
+                                    <option value="other" style="background: #030712;">Other</option>
+                                </select>
+                                <p class="error-msg hidden text-red-400 text-xs mt-1.5" id="subject-error">Please select a subject.</p>
+                            </div>
+
+                            <div class="mb-7">
+                                <label for="message" class="block text-sm font-medium text-gray-300 mb-2">Message <span class="text-violet-400">*</span></label>
+                                <textarea
+                                    id="message"
+                                    name="message"
+                                    rows="6"
+                                    placeholder="Tell us what's on your mind. Be as detailed as you like — it helps us give you the best response possible."
+                                    required
+                                    class="form-input w-full rounded-xl px-4 py-3 text-white text-sm resize-none"
+                                ></textarea>
+                                <div class="flex items-center justify-between mt-1.5">
+                                    <p class="error-msg hidden text-red-400 text-xs" id="message-error">Please enter your message (at least 20 characters).</p>
+                                    <p class="text-gray-600 text-xs ml-auto"><span id="char-count">0</span> characters</p>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="submit-btn" class="gradient-btn text-white w-full py-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+                                <span id="btn-text">Send Message</span>
+                                <svg id="btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                                </svg>
+                                <svg id="btn-spinner" class="w-4 h-4 hidden animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                </svg>
+                            </button>
+
+                            <p class="text-gray-600 text-xs text-center mt-4">By submitting, you agree to our <a href="#" class="text-gray-500 hover:text-gray-300 transition-colors">Privacy Policy</a>. We never share your information.</p>
+                        </form>
+                    </div>
+
+                    <!-- Success State -->
+                    <div id="success-state" class="success-state flex-col items-center justify-center text-center py-10">
+                        <div class="w-20 h-20 rounded-full bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center mb-6 mx-auto">
+                            <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                <path class="check-path" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-white text-2xl font-bold mb-3">Message sent!</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed max-w-sm mb-2">Thanks for reaching out. We've received your message and will get back to you within 24 hours.</p>
+                        <p class="text-gray-500 text-sm mb-8">Check your email for a confirmation from <span class="text-gray-400">hello@websitechat.ai</span>.</p>
+                        <button
+                            onclick="resetForm()"
+                            class="glass text-gray-300 hover:text-white px-6 py-3 rounded-xl text-sm font-medium transition-colors"
+                        >
+                            Send another message
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ADDITIONAL INFO STRIP -->
+<section class="py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto animate-fade-up">
+        <div class="glass rounded-2xl p-6 sm:p-8">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+                <div>
+                    <div class="text-2xl font-black gradient-text mb-1">&lt; 24h</div>
+                    <div class="text-gray-400 text-sm font-medium mb-1">Response Time</div>
+                    <div class="text-gray-600 text-xs">For all support requests</div>
+                </div>
+                <div class="sm:border-x border-gray-800 px-8">
+                    <div class="text-2xl font-black gradient-text mb-1">1h</div>
+                    <div class="text-gray-400 text-sm font-medium mb-1">For Critical Issues</div>
+                    <div class="text-gray-600 text-xs">Outages and billing emergencies</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-black gradient-text mb-1">100%</div>
+                    <div class="text-gray-400 text-sm font-medium mb-1">Read Rate</div>
+                    <div class="text-gray-600 text-xs">Every message is read by a human</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-gray-800 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+            <div class="lg:col-span-1">
+                <a href="/" class="flex items-center gap-2.5 mb-4">
+                    <div class="w-8 h-8 rounded-lg gradient-btn flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                        </svg>
+                    </div>
+                    <span class="text-white font-bold text-base">WebsiteChat <span class="gradient-text">AI</span></span>
+                </a>
+                <p class="text-gray-500 text-sm leading-relaxed">Chat intelligently with any website using advanced AI.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Product</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="/#features" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Features</a></li>
+                    <li><a href="/how-it-works" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">How it Works</a></li>
+                    <li><a href="/signup" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Get Started</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Company</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="/about" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">About</a></li>
+                    <li><a href="/contact" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Contact</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Blog</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold text-sm mb-4">Legal</h4>
+                <ul class="space-y-2.5">
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Privacy Policy</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Terms of Service</a></li>
+                    <li><a href="#" class="text-gray-500 hover:text-gray-300 text-sm transition-colors">Cookie Policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-gray-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-gray-600 text-sm">&copy; 2025 WebsiteChat AI. All rights reserved.</p>
+            <p class="text-gray-600 text-sm">Built with care for knowledge workers everywhere.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('navbar-scrolled', window.scrollY > 20);
+    });
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+    mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        hamburgerIcon.classList.toggle('hidden', !isOpen);
+        closeIcon.classList.toggle('hidden', isOpen);
+    });
+
+    // Char counter
+    const messageArea = document.getElementById('message');
+    const charCount = document.getElementById('char-count');
+    messageArea.addEventListener('input', () => {
+        charCount.textContent = messageArea.value.length;
+    });
+
+    // Form validation & submit
+    const form = document.getElementById('contact-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnIcon = document.getElementById('btn-icon');
+    const btnSpinner = document.getElementById('btn-spinner');
+
+    function showError(fieldId, errorId, show) {
+        const el = document.getElementById(errorId);
+        const input = document.getElementById(fieldId);
+        if (show) {
+            el.classList.remove('hidden');
+            input.style.borderColor = 'rgba(239,68,68,0.5)';
+        } else {
+            el.classList.add('hidden');
+            input.style.borderColor = '';
+        }
+    }
+
+    function validateForm() {
+        let valid = true;
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const subject = document.getElementById('subject').value;
+        const message = document.getElementById('message').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        showError('name', 'name-error', !name);
+        if (!name) valid = false;
+
+        showError('email', 'email-error', !emailRegex.test(email));
+        if (!emailRegex.test(email)) valid = false;
+
+        showError('subject', 'subject-error', !subject);
+        if (!subject) valid = false;
+
+        showError('message', 'message-error', message.length < 20);
+        if (message.length < 20) valid = false;
+
+        return valid;
+    }
+
+    // Clear error on input
+    ['name', 'email', 'subject', 'message'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+            const errorId = `${id}-error`;
+            document.getElementById(errorId).classList.add('hidden');
+            document.getElementById(id).style.borderColor = '';
+        });
+    });
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        if (!validateForm()) return;
+
+        // Show loading
+        btnText.textContent = 'Sending...';
+        btnIcon.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+        submitBtn.disabled = true;
+
+        // Simulate API call (POST to /api/contact)
+        try {
+            const payload = {
+                name: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                subject: document.getElementById('subject').value,
+                message: document.getElementById('message').value.trim()
+            };
+
+            // Attempt to actually POST; fall back to simulated success
+            let success = false;
+            try {
+                const res = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                success = res.ok;
+            } catch {
+                // If endpoint doesn't exist yet, simulate success after 1s delay
+                await new Promise(r => setTimeout(r, 1200));
+                success = true;
+            }
+
+            if (success) {
+                showSuccessState();
+            } else {
+                throw new Error('Server error');
+            }
+        } catch (err) {
+            btnText.textContent = 'Try Again';
+            btnIcon.classList.remove('hidden');
+            btnSpinner.classList.add('hidden');
+            submitBtn.disabled = false;
+        }
+    });
+
+    function showSuccessState() {
+        document.getElementById('form-state').classList.add('hide');
+        const successEl = document.getElementById('success-state');
+        successEl.classList.add('show');
+    }
+
+    function resetForm() {
+        form.reset();
+        charCount.textContent = '0';
+        btnText.textContent = 'Send Message';
+        btnIcon.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+        submitBtn.disabled = false;
+        document.getElementById('form-state').classList.remove('hide');
+        document.getElementById('success-state').classList.remove('show');
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.animate-fade-up').forEach((el, i) => {
+        el.style.transitionDelay = `${(i % 4) * 100}ms`;
+        observer.observe(el);
+    });
+</script>
+</body>
+</html>

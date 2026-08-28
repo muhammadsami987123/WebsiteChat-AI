@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workspace — WebsiteChat AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6d28d9; }
+
+    .glass {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .glass-darker {
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Message animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter { animation: fadeSlideUp 0.25s ease-out forwards; }
+
+    /* Typing dots */
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+      40%            { opacity: 1;   transform: scale(1); }
+    }
+    .dot { animation: blink 1.2s infinite; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #a78bfa; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Progress step */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .step-spinner { animation: spin 0.8s linear infinite; }
+
+    /* Progress bar fill */
+    #progress-bar-fill { transition: width 0.5s ease; }
+
+    /* Smooth overlay fade */
+    @keyframes overlayIn  { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes overlayOut { from { opacity: 1; } to { opacity: 0; } }
+    .overlay-show { animation: overlayIn  0.25s ease forwards; }
+    .overlay-hide { animation: overlayOut 0.2s ease forwards; }
+
+    /* Violet gradient btn */
+    .btn-violet {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    }
+    .btn-violet:hover:not(:disabled) {
+      background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+      box-shadow: 0 0 20px rgba(124,58,237,0.45);
+    }
+    .btn-violet:active:not(:disabled) { transform: scale(0.97); }
+    .btn-violet:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Sidebar page item */
+    .page-item { cursor: pointer; transition: background 0.15s; }
+    .page-item:hover { background: rgba(124,58,237,0.12); }
+    .page-item.active { background: rgba(124,58,237,0.22); border-left: 2px solid #7c3aed; }
+
+    /* Source chip */
+    .source-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 500;
+      background: rgba(124,58,237,0.18); border: 1px solid rgba(124,58,237,0.35);
+      color: #c4b5fd; cursor: pointer; transition: background 0.15s;
+    }
+    .source-chip:hover { background: rgba(124,58,237,0.32); }
+
+    /* Markdown prose inside AI messages */
+    .prose-ai p   { margin: 0.55em 0; line-height: 1.7; }
+    .prose-ai ul  { list-style: disc; padding-left: 1.3em; margin: 0.5em 0; }
+    .prose-ai ol  { list-style: decimal; padding-left: 1.3em; margin: 0.5em 0; }
+    .prose-ai li  { margin: 0.25em 0; line-height: 1.6; }
+    .prose-ai h1,
+    .prose-ai h2,
+    .prose-ai h3  { font-weight: 600; margin: 0.75em 0 0.35em; }
+    .prose-ai h1  { font-size: 1.15em; }
+    .prose-ai h2  { font-size: 1.05em; }
+    .prose-ai code {
+      background: rgba(124,58,237,0.2); border-radius: 4px;
+      padding: 1px 5px; font-size: 0.88em; font-family: 'Fira Mono', monospace;
+    }
+    .prose-ai pre {
+      background: rgba(0,0,0,0.4); border-radius: 8px; padding: 12px 14px;
+      overflow-x: auto; margin: 0.6em 0;
+    }
+    .prose-ai pre code { background: none; padding: 0; }
+    .prose-ai a { color: #a78bfa; text-decoration: underline; }
+    .prose-ai blockquote {
+      border-left: 3px solid #7c3aed; padding-left: 12px;
+      color: #9ca3af; margin: 0.5em 0;
+    }
+    .prose-ai strong { font-weight: 600; color: #e5e7eb; }
+    .prose-ai table { border-collapse: collapse; width: 100%; margin: 0.5em 0; font-size: 0.9em; }
+    .prose-ai th, .prose-ai td { border: 1px solid rgba(255,255,255,0.1); padding: 6px 10px; text-align: left; }
+    .prose-ai th { background: rgba(124,58,237,0.15); }
+
+    /* Suggested question cards */
+    .suggest-card {
+      cursor: pointer; transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      border: 1px solid rgba(124,58,237,0.2);
+    }
+    .suggest-card:hover { background: rgba(124,58,237,0.15); border-color: rgba(124,58,237,0.45); transform: translateY(-1px); }
+    .suggest-card:active { transform: scale(0.98); }
+
+    /* Textarea auto-resize handled by JS, override default */
+    #chat-input { resize: none; overflow-y: hidden; min-height: 44px; max-height: 128px; }
+
+    /* Skeleton shimmer */
+    @keyframes shimmer {
+      0%   { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%);
+      background-size: 800px 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+    }
+
+    /* Tooltip */
+    .tooltip-copied {
+      position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%);
+      background: #1f2937; border: 1px solid rgba(255,255,255,0.1);
+      color: #d1fae5; font-size: 11px; padding: 3px 8px; border-radius: 6px;
+      white-space: nowrap; pointer-events: none;
+      animation: fadeSlideUp 0.2s ease;
+    }
+
+    /* Collapsible */
+    .collapsible-content { overflow: hidden; transition: max-height 0.3s ease; }
+
+    /* Avatar gradient */
+    .ai-avatar {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: white; flex-shrink: 0;
+    }
+
+    /* Action button micro */
+    .action-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 500;
+      color: #9ca3af; background: transparent; border: 1px solid transparent;
+      cursor: pointer; transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .action-btn:hover { color: #e5e7eb; background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); }
+
+    /* Input focus glow */
+    #url-input:focus, #chat-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(124,58,237,0.45);
+    }
+
+    /* Notification toast */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      transform: translateY(80px); opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-100 h-screen flex flex-col overflow-hidden">
+
+  <!-- ───────────────────────── ANALYSIS OVERLAY ───────────────────────── -->
+  <div id="analysis-overlay" class="hidden fixed inset-0 z-50 bg-gray-950/90 flex items-center justify-center backdrop-blur-sm">
+    <div class="glass rounded-2xl p-10 w-full max-w-md mx-4 flex flex-col gap-6">
+      <!-- Title -->
+      <div class="text-center">
+        <div class="inline-flex items-center gap-2 mb-3">
+          <svg class="w-6 h-6 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+          <span class="font-semibold text-white text-lg">Analyzing Website</span>
+        </div>
+        <p id="overlay-status-text" class="text-gray-400 text-sm">Connecting to website…</p>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="w-full bg-gray-800 rounded-full h-1.5 overflow-hidden">
+        <div id="progress-bar-fill" class="h-full rounded-full bg-gradient-to-r from-violet-600 to-violet-400" style="width: 0%"></div>
+      </div>
+      <p id="overlay-percent" class="text-center text-violet-400 text-sm font-medium -mt-3">0%</p>
+
+      <!-- Steps -->
+      <div id="overlay-steps" class="flex flex-col gap-3 mt-1">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────────────── HEADER BAR ──────────────────────────── -->
+  <header class="flex-shrink-0 glass border-b border-white/[0.06] h-14 flex items-center px-4 gap-4 z-20">
+    <!-- Logo -->
+    <a href="/dashboard" class="flex items-center gap-2 flex-shrink-0 group">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-violet-800 flex items-center justify-center shadow-lg">
+        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253"/>
+        </svg>
+      </div>
+      <span class="font-semibold text-white text-sm hidden sm:block group-hover:text-violet-300 transition-colors">WebsiteChat AI</span>
+    </a>
+
+    <!-- URL input -->
+    <form id="analyze-form" class="flex-1 flex gap-2 max-w-2xl mx-auto">
+      <div class="flex-1 flex items-center glass rounded-xl px-3 gap-2 h-9">
+        <svg class="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3"/>
+        </svg>
+        <input
+          id="url-input"
+          type="url"
+          placeholder="https://example.com"
+          autocomplete="off"
+          class="flex-1 bg-transparent text-sm text-gray-100 placeholder-gray-600 border-none h-full"
+        />
+      </div>
+      <button
+        id="analyze-btn"
+        type="submit"
+        class="btn-violet text-white text-sm font-medium px-4 h-9 rounded-xl flex items-center gap-2 flex-shrink-0"
+      >
+        <svg id="analyze-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/>
+        </svg>
+        <span id="analyze-label">Analyze</span>
+      </button>
+    </form>
+
+    <!-- User menu -->
+    <div class="relative flex-shrink-0" id="user-menu-wrapper">
+      <button
+        id="user-menu-btn"
+        aria-label="User menu"
+        class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold hover:ring-2 hover:ring-violet-400 transition-all"
+      >
+        U
+      </button>
+      <div id="user-dropdown" class="hidden absolute right-0 top-11 glass-darker rounded-xl w-44 py-1 z-30 shadow-2xl">
+        <div class="px-4 py-2 border-b border-white/[0.06]">
+          <p class="text-xs font-semibold text-white truncate" id="user-name-display">User</p>
+          <p class="text-[11px] text-gray-500 truncate" id="user-email-display">user@example.com</p>
+        </div>
+        <a href="/settings" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-300 hover:bg-white/5 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Settings
+        </a>
+        <button onclick="handleLogout()" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-400 hover:bg-white/5 transition-colors text-left">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────────────────────── MAIN BODY ────────────────────────────── -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ── LEFT SIDEBAR ── -->
+    <aside id="sidebar" class="w-72 flex-shrink-0 border-r border-white/[0.06] flex flex-col overflow-hidden bg-gray-900/60">
+
+      <!-- Empty state -->
+      <div id="sidebar-empty" class="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-gray-800/80 border border-white/[0.06] flex items-center justify-center">
+          <svg class="w-8 h-8 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582"/>
+          </svg>
+        </div>
+        <p class="text-gray-500 text-sm leading-relaxed">Enter a URL above to<br/>analyze a website</p>
+      </div>
+
+      <!-- Loaded state (hidden until website loaded) -->
+      <div id="sidebar-loaded" class="hidden flex-1 flex flex-col overflow-hidden">
+
+        <!-- Website card -->
+        <div class="p-4 border-b border-white/[0.06]">
+          <div class="glass rounded-xl p-3 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+              <div id="sidebar-favicon-wrapper" class="w-9 h-9 rounded-lg bg-gray-800 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                <img id="sidebar-favicon" src="" alt="" class="w-full h-full object-contain hidden" />
+                <svg id="sidebar-favicon-fallback" class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3"/>
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p id="sidebar-domain" class="font-semibold text-sm text-white truncate">—</p>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span class="text-[11px] text-emerald-400 font-medium">Ready</span>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-gray-800/60 rounded-lg px-2.5 py-2 text-center">
+                <p id="stat-pages" class="text-sm font-semibold text-white">—</p>
+                <p class="text-[10px] text-gray-500 mt-0.5">Pages</p>
+              </div>
+              <div class="bg-gray-800/60 rounded-lg px-2.5 py-2 text-center">
+                <p id="stat-content" class="text-sm font-semibold text-white">—</p>
+                <p class="text-[10px] text-gray-500 mt-0.5">Content</p>
+              </div>
+            </div>
+            <p id="stat-updated" class="text-[10px] text-gray-600 text-center -mt-1">—</p>
+          </div>
+        </div>
+
+        <!-- Scrollable sections -->
+        <div class="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
+
+          <!-- Pages section -->
+          <div class="rounded-xl overflow-hidden border border-white/[0.05]">
+            <button
+              id="pages-toggle"
+              onclick="toggleSection('pages')"
+              class="w-full flex items-center justify-between px-3 py-2.5 bg-gray-800/50 hover:bg-gray-800/80 transition-colors text-xs font-semibold text-gray-400 uppercase tracking-wider"
+              aria-expanded="true"
+            >
+              <span class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                Pages
+              </span>
+              <svg id="pages-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+              </svg>
+            </button>
+            <div id="pages-section" class="collapsible-content" style="max-height: 400px;">
+              <div id="pages-list" class="flex flex-col divide-y divide-white/[0.04]">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Suggested Questions section -->
+          <div class="rounded-xl overflow-hidden border border-white/[0.05]">
+            <button
+              id="questions-toggle"
+              onclick="toggleSection('questions')"
+              class="w-full flex items-center justify-between px-3 py-2.5 bg-gray-800/50 hover:bg-gray-800/80 transition-colors text-xs font-semibold text-gray-400 uppercase tracking-wider"
+              aria-expanded="true"
+            >
+              <span class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/></svg>
+                Suggested Questions
+              </span>
+              <svg id="questions-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+              </svg>
+            </button>
+            <div id="questions-section" class="collapsible-content" style="max-height: 400px;">
+              <div id="suggested-questions-sidebar" class="flex flex-col gap-1 p-2">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── CHAT AREA ── -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-gray-950">
+
+      <!-- Messages container -->
+      <div id="messages-container" class="flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-4">
+
+        <!-- Chat empty state -->
+        <div id="chat-empty-state" class="flex-1 flex flex-col items-center justify-center gap-8 min-h-full py-10">
+          <div class="text-center flex flex-col items-center gap-3">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-700/30 to-violet-500/10 border border-violet-500/20 flex items-center justify-center">
+              <svg class="w-10 h-10 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582"/>
+              </svg>
+            </div>
+            <div>
+              <p id="chat-empty-title" class="text-xl font-semibold text-white">Analyze a website to start</p>
+              <p id="chat-empty-sub" class="text-sm text-gray-500 mt-1">Enter a URL above and click Analyze</p>
+            </div>
+          </div>
+
+          <!-- Suggested cards (shown after website loaded) -->
+          <div id="suggested-cards" class="hidden grid grid-cols-2 gap-3 w-full max-w-lg">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Chat input bar -->
+      <div class="flex-shrink-0 border-t border-white/[0.06] bg-gray-900/80 px-4 py-3">
+        <div class="glass rounded-2xl p-3 flex items-end gap-3">
+          <textarea
+            id="chat-input"
+            placeholder="Ask anything about this website…"
+            rows="1"
+            disabled
+            aria-label="Chat message input"
+            class="flex-1 bg-transparent text-sm text-gray-100 placeholder-gray-600 border-none leading-relaxed disabled:cursor-not-allowed"
+          ></textarea>
+          <button
+            id="send-btn"
+            aria-label="Send message"
+            disabled
+            onclick="handleSendClick()"
+            class="btn-violet w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 self-end"
+          >
+            <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.269 20.876L5.999 12zm0 0h7.5"/>
+            </svg>
+          </button>
+        </div>
+        <div class="flex items-center justify-between mt-2 px-1">
+          <button
+            id="clear-btn"
+            onclick="clearConversation()"
+            class="text-[11px] text-gray-600 hover:text-gray-400 transition-colors disabled:opacity-40"
+            disabled
+          >
+            Clear conversation
+          </button>
+          <p class="text-[11px] text-gray-700">WebsiteChat AI may make mistakes</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ── TOAST ── -->
+  <div id="toast" role="alert" aria-live="polite" class="glass-darker rounded-xl px-4 py-3 flex items-center gap-2 shadow-2xl">
+    <svg id="toast-icon" class="w-4 h-4 text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+    </svg>
+    <span id="toast-msg" class="text-sm text-white"></span>
+  </div>
+
+  <!-- ── CONFIRM MODAL ── -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4">
+      <h3 class="font-semibold text-white">Clear Conversation?</h3>
+      <p class="text-sm text-gray-400">This will remove all messages in the current conversation. This cannot be undone.</p>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-400 hover:bg-white/5 transition-colors">Cancel</button>
+        <button onclick="confirmClearConversation()" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white transition-colors">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ JAVASCRIPT ═══════════════════════════ -->
+  <script>
+  // ─── marked.js config ────────────────────────────────────────────────
+  marked.setOptions({
+    breaks: true,
+    gfm: true,
+  });
+
+  // ─── State ───────────────────────────────────────────────────────────
+  const state = {
+    websiteId: null,
+    conversationId: null,
+    pages: [],
+    messages: [], // {role, content, sources}
+    isAnalyzing: false,
+    isStreaming: false,
+    currentUrl: '',
+    domain: '',
+    activePageUrl: null,
+    lastUserMessage: null,
+  };
+
+  // ─── Analysis progress steps ─────────────────────────────────────────
+  const STEPS = [
+    { key: 'connecting',   label: 'Connecting to website' },
+    { key: 'discovering',  label: 'Discovering pages' },
+    { key: 'extracting',   label: 'Extracting content' },
+    { key: 'cleaning',     label: 'Cleaning information' },
+    { key: 'building',     label: 'Building knowledge base' },
+    { key: 'ready',        label: 'AI ready' },
+  ];
+
+  // ─── DOM refs ────────────────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+  const messagesContainer = $('messages-container');
+
+  // ─── Overlay helpers ─────────────────────────────────────────────────
+  function buildOverlaySteps() {
+    const container = $('overlay-steps');
+    container.innerHTML = '';
+    STEPS.forEach((s, i) => {
+      const el = document.createElement('div');
+      el.id = `step-${s.key}`;
+      el.className = 'flex items-center gap-3';
+      el.innerHTML = `
+        <div id="step-icon-${s.key}" class="w-6 h-6 rounded-full border border-gray-700 bg-gray-800 flex items-center justify-center flex-shrink-0 transition-all duration-300">
+          <span class="w-2 h-2 rounded-full bg-gray-700 block"></span>
+        </div>
+        <span id="step-label-${s.key}" class="text-sm text-gray-500 transition-colors duration-300">${s.label}</span>
+      `;
+      container.appendChild(el);
+    });
+  }
+
+  function setStepActive(key) {
+    const icon = $(`step-icon-${key}`);
+    const label = $(`step-label-${key}`);
+    if (!icon) return;
+    icon.className = 'w-6 h-6 rounded-full border border-violet-500 bg-violet-900/40 flex items-center justify-center flex-shrink-0 transition-all duration-300';
+    icon.innerHTML = `<svg class="w-3 h-3 step-spinner text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>`;
+    if (label) { label.className = 'text-sm text-violet-300 transition-colors duration-300'; }
+  }
+
+  function setStepDone(key) {
+    const icon = $(`step-icon-${key}`);
+    const label = $(`step-label-${key}`);
+    if (!icon) return;
+    icon.className = 'w-6 h-6 rounded-full border border-emerald-500 bg-emerald-900/30 flex items-center justify-center flex-shrink-0 transition-all duration-300';
+    icon.innerHTML = `<svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`;
+    if (label) { label.className = 'text-sm text-emerald-400 transition-colors duration-300'; }
+  }
+
+  function setProgress(percent, statusText, activeStep, doneSteps = []) {
+    $('progress-bar-fill').style.width = percent + '%';
+    $('overlay-percent').textContent = Math.round(percent) + '%';
+    if (statusText) $('overlay-status-text').textContent = statusText;
+    doneSteps.forEach(k => setStepDone(k));
+    if (activeStep) setStepActive(activeStep);
+  }
+
+  function showOverlay() {
+    buildOverlaySteps();
+    const el = $('analysis-overlay');
+    el.classList.remove('hidden');
+    el.classList.add('overlay-show');
+    el.classList.remove('overlay-hide');
+  }
+
+  function hideOverlay() {
+    const el = $('analysis-overlay');
+    el.classList.add('overlay-hide');
+    setTimeout(() => {
+      el.classList.add('hidden');
+      el.classList.remove('overlay-show', 'overlay-hide');
+    }, 220);
+  }
+
+  // ─── analyzeWebsite ───────────────────────────────────────────────────
+  async function analyzeWebsite(url) {
+    if (state.isAnalyzing || state.isStreaming) return;
+    state.isAnalyzing = true;
+    state.currentUrl = url;
+
+    // Derive domain
+    try { state.domain = new URL(url).hostname.replace('www.', ''); } catch { state.domain = url; }
+
+    // UI: set analyzing state on header btn
+    $('analyze-label').textContent = 'Analyzing…';
+    $('analyze-btn').disabled = true;
+    $('analyze-icon').outerHTML = `<svg id="analyze-icon" class="w-4 h-4 step-spinner" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>`;
+
+    showOverlay();
+    setProgress(0, 'Connecting to website…', 'connecting');
+
+    try {
+      const sseUrl = `/api/website/analyze?url=${encodeURIComponent(url)}`;
+      const evtSource = new EventSource(sseUrl);
+
+      evtSource.onmessage = (e) => {
+        let data;
+        try { data = JSON.parse(e.data); } catch { return; }
+
+        const { step, percent, status, website_id, done, error } = data;
+
+        if (error) {
+          evtSource.close();
+          hideOverlay();
+          resetAnalyzeBtn();
+          state.isAnalyzing = false;
+          showToast(error || 'Analysis failed. Please try again.', 'error');
+          return;
+        }
+
+        // Map step → done steps for progressive lighting
+        const stepOrder = STEPS.map(s => s.key);
+        const currentIdx = stepOrder.indexOf(step);
+        const doneSteps = stepOrder.slice(0, currentIdx);
+
+        setProgress(percent ?? 0, status ?? step, step, doneSteps);
+
+        if (done) {
+          evtSource.close();
+          // Mark all done
+          STEPS.forEach(s => setStepDone(s.key));
+          setProgress(100, 'AI ready!');
+          state.isAnalyzing = false;
+          state.websiteId = website_id;
+          setTimeout(async () => {
+            hideOverlay();
+            resetAnalyzeBtn();
+            if (website_id) {
+              await loadWebsite(website_id);
+            }
+          }, 800);
+        }
+      };
+
+      evtSource.onerror = () => {
+        evtSource.close();
+        hideOverlay();
+        resetAnalyzeBtn();
+        state.isAnalyzing = false;
+        showToast('Connection error during analysis. Check the URL and try again.', 'error');
+      };
+
+    } catch (err) {
+      hideOverlay();
+      resetAnalyzeBtn();
+      state.isAnalyzing = false;
+      showToast(err.message || 'Analysis failed.', 'error');
+    }
+  }
+
+  function resetAnalyzeBtn() {
+    $('analyze-btn').disabled = false;
+    $('analyze-label').textContent = 'Analyze';
+    // Replace spinner icon back
+    const icon = $('analyze-icon');
+    if (icon) {
+      icon.outerHTML = `<svg id="analyze-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>`;
+    }
+  }
+
+  // ─── loadWebsite ──────────────────────────────────────────────────────
+  async function loadWebsite(websiteId) {
+    showSidebarSkeleton();
+
+    try {
+      const res = await fetch(`/api/website/${websiteId}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      state.websiteId = websiteId;
+      state.pages = data.pages || [];
+      state.domain = data.domain || state.domain;
+      state.currentUrl = data.url || state.currentUrl;
+
+      // Update URL input
+      $('url-input').value = data.url || state.currentUrl;
+
+      // Populate sidebar
+      populateSidebar(data);
+      showSidebarLoaded();
+
+      // Enable chat
+      $('chat-input').disabled = false;
+      $('send-btn').disabled = false;
+      $('clear-btn').disabled = false;
+
+      // Update empty state
+      $('chat-empty-title').textContent = `${state.domain} is ready`;
+      $('chat-empty-sub').textContent = `Ask me anything about ${state.domain}`;
+      loadSuggestedQuestions(state.domain);
+
+      // Update URL param without reload
+      const newUrl = new URL(window.location);
+      newUrl.searchParams.set('id', websiteId);
+      window.history.pushState({}, '', newUrl);
+
+    } catch (err) {
+      showToast('Failed to load website data. Please try again.', 'error');
+      $('sidebar-empty').classList.remove('hidden');
+      $('sidebar-loaded').classList.add('hidden');
+    }
+  }
+
+  function showSidebarSkeleton() {
+    $('sidebar-empty').classList.add('hidden');
+    $('sidebar-loaded').classList.remove('hidden');
+    $('sidebar-domain').innerHTML = `<span class="skeleton inline-block w-28 h-3 rounded"></span>`;
+    $('stat-pages').innerHTML = `<span class="skeleton inline-block w-8 h-3 rounded"></span>`;
+    $('stat-content').innerHTML = `<span class="skeleton inline-block w-10 h-3 rounded"></span>`;
+    $('pages-list').innerHTML = Array(4).fill('').map(() => `
+      <div class="px-3 py-2.5 flex items-center gap-2">
+        <span class="skeleton w-4 h-4 rounded flex-shrink-0"></span>
+        <div class="flex-1 flex flex-col gap-1">
+          <span class="skeleton h-2.5 w-3/4 rounded block"></span>
+          <span class="skeleton h-2 w-1/2 rounded block"></span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showSidebarLoaded() {
+    /* noop — already visible */
+  }
+
+  function populateSidebar(data) {
+    // Domain
+    $('sidebar-domain').textContent = data.domain || state.domain;
+
+    // Favicon
+    const faviconUrl = data.favicon || `https://www.google.com/s2/favicons?domain=${data.domain}&sz=64`;
+    const faviconImg = $('sidebar-favicon');
+    const faviconFallback = $('sidebar-favicon-fallback');
+    faviconImg.src = faviconUrl;
+    faviconImg.onload = () => { faviconImg.classList.remove('hidden'); faviconFallback.classList.add('hidden'); };
+    faviconImg.onerror = () => { faviconImg.classList.add('hidden'); faviconFallback.classList.remove('hidden'); };
+
+    // Stats
+    $('stat-pages').textContent = data.pages_count ?? data.pages?.length ?? '—';
+    $('stat-content').textContent = formatBytes(data.content_size ?? 0);
+    $('stat-updated').textContent = data.updated_at ? `Updated ${formatRelativeTime(data.updated_at)}` : '';
+
+    // Pages list
+    renderPagesList(data.pages || []);
+  }
+
+  function renderPagesList(pages) {
+    const list = $('pages-list');
+    if (!pages.length) {
+      list.innerHTML = `<p class="text-xs text-gray-600 px-3 py-3">No pages found</p>`;
+      return;
+    }
+    list.innerHTML = pages.map((page, i) => `
+      <div
+        class="page-item px-3 py-2.5 flex items-center gap-2 border-l-2 border-transparent"
+        data-url="${escHtml(page.url)}"
+        onclick="highlightSource('${escHtml(page.url)}')"
+        title="${escHtml(page.url)}"
+        role="button"
+        tabindex="0"
+        onkeydown="if(event.key==='Enter')highlightSource('${escHtml(page.url)}')"
+      >
+        <svg class="w-3.5 h-3.5 text-gray-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+        </svg>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-medium text-gray-300 truncate">${escHtml(page.title || 'Untitled Page')}</p>
+          <p class="text-[10px] text-gray-600 truncate">${escHtml(page.url)}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ─── Suggested questions ──────────────────────────────────────────────
+  function loadSuggestedQuestions(domain) {
+    const questions = [
+      `What is ${domain} about?`,
+      `What services does ${domain} offer?`,
+      `How can I contact ${domain}?`,
+      `What are the main features of ${domain}?`,
+    ];
+
+    // Sidebar suggested questions
+    const sidebar = $('suggested-questions-sidebar');
+    sidebar.innerHTML = questions.map(q => `
+      <button
+        onclick="populateInput(${JSON.stringify(q)})"
+        class="text-left text-xs text-gray-400 hover:text-gray-200 px-2 py-1.5 rounded-lg hover:bg-white/5 transition-colors w-full"
+      >${escHtml(q)}</button>
+    `).join('');
+
+    // Chat area cards
+    const cards = $('suggested-cards');
+    cards.innerHTML = questions.map(q => `
+      <button
+        onclick="populateInput(${JSON.stringify(q)})"
+        class="suggest-card rounded-xl p-3 text-left bg-gray-900/60 text-sm text-gray-400 hover:text-gray-200"
+      >
+        <svg class="w-4 h-4 text-violet-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+        </svg>
+        ${escHtml(q)}
+      </button>
+    `).join('');
+    cards.classList.remove('hidden');
+    cards.style.display = 'grid';
+  }
+
+  function populateInput(text) {
+    const input = $('chat-input');
+    input.value = text;
+    autoResizeTextarea(input);
+    updateSendBtn();
+    input.focus();
+  }
+
+  // ─── Source highlighting ──────────────────────────────────────────────
+  function highlightSource(pageUrl) {
+    state.activePageUrl = pageUrl;
+    document.querySelectorAll('.page-item').forEach(el => {
+      if (el.dataset.url === pageUrl) {
+        el.classList.add('active');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        el.classList.remove('active');
+      }
+    });
+  }
+
+  // ─── sendMessage ──────────────────────────────────────────────────────
+  async function sendMessage(content) {
+    if (!content.trim() || state.isStreaming || !state.websiteId) return;
+
+    state.lastUserMessage = content;
+    state.isStreaming = true;
+
+    // Hide empty state
+    $('chat-empty-state').classList.add('hidden');
+
+    // Render user message
+    appendUserMessage(content);
+
+    // Clear input
+    const input = $('chat-input');
+    input.value = '';
+    autoResizeTextarea(input);
+    updateSendBtn();
+
+    // Typing indicator
+    const typingId = showTypingIndicator();
+
+    // Create AI message placeholder
+    const aiMsgId = 'ai-msg-' + Date.now();
+    let accumulatedContent = '';
+    let aiMsgEl = null;
+    let aiContentEl = null;
+
+    try {
+      const body = JSON.stringify({
+        website_id: state.websiteId,
+        message: content,
+        conversation_id: state.conversationId || null,
+      });
+
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || err.message || `HTTP ${res.status}`);
+      }
+
+      removeTypingIndicator(typingId);
+
+      // Create AI message element (empty, streaming into it)
+      aiMsgEl = createAiMessageEl(aiMsgId);
+      messagesContainer.appendChild(aiMsgEl);
+      aiContentEl = aiMsgEl.querySelector('.ai-content');
+      scrollToBottom();
+
+      // Read SSE stream via ReadableStream
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop(); // keep incomplete line
+
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const raw = line.slice(5).trim();
+          if (!raw || raw === '[DONE]') continue;
+
+          let evt;
+          try { evt = JSON.parse(raw); } catch { continue; }
+
+          if (evt.chunk) {
+            accumulatedContent += evt.chunk;
+            aiContentEl.innerHTML = marked.parse(accumulatedContent);
+            scrollToBottom();
+          }
+
+          if (evt.conversation_id) {
+            state.conversationId = evt.conversation_id;
+          }
+
+          if (evt.done) {
+            const sources = evt.sources || [];
+            finalizeAiMessage(aiMsgEl, aiMsgId, accumulatedContent, sources);
+            state.messages.push({ role: 'assistant', content: accumulatedContent, sources });
+          }
+
+          if (evt.error) {
+            throw new Error(evt.error);
+          }
+        }
+      }
+
+    } catch (err) {
+      removeTypingIndicator(typingId);
+      if (aiMsgEl) aiMsgEl.remove();
+      appendErrorMessage(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      state.isStreaming = false;
+      updateSendBtn();
+    }
+  }
+
+  // ─── Message rendering ────────────────────────────────────────────────
+  function appendUserMessage(content) {
+    state.messages.push({ role: 'user', content });
+    const el = document.createElement('div');
+    el.className = 'msg-enter flex justify-end';
+    el.innerHTML = `
+      <div class="max-w-[70%] bg-gradient-to-br from-violet-700 to-violet-800 rounded-2xl rounded-tr-sm px-4 py-3 text-sm text-white leading-relaxed shadow-lg">
+        ${escHtml(content).replace(/\n/g, '<br/>')}
+      </div>
+    `;
+    messagesContainer.appendChild(el);
+    scrollToBottom();
+  }
+
+  function createAiMessageEl(id) {
+    const el = document.createElement('div');
+    el.id = id;
+    el.className = 'msg-enter flex items-start gap-3 max-w-[85%]';
+    el.innerHTML = `
+      <div class="ai-avatar mt-0.5">AI</div>
+      <div class="flex-1 flex flex-col gap-2">
+        <div class="glass rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-gray-200">
+          <div class="prose-ai ai-content leading-relaxed"></div>
+        </div>
+        <div class="sources-row flex items-center flex-wrap gap-1.5 hidden"></div>
+        <div class="action-row flex items-center gap-1 hidden">
+          <button onclick="copyMessage('${id}')" class="action-btn" aria-label="Copy message">
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+            Copy
+          </button>
+          <button onclick="regenerateResponse()" class="action-btn" aria-label="Regenerate response">
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+            Regenerate
+          </button>
+        </div>
+      </div>
+    `;
+    return el;
+  }
+
+  function finalizeAiMessage(el, id, content, sources) {
+    // Sources
+    if (sources && sources.length) {
+      const sourcesRow = el.querySelector('.sources-row');
+      sourcesRow.classList.remove('hidden');
+      sourcesRow.innerHTML = `<span class="text-[11px] text-gray-600 mr-1">Sources:</span>` +
+        sources.map((s, i) => `
+          <button
+            class="source-chip"
+            onclick="highlightSource('${escHtml(s.url)}')"
+            title="${escHtml(s.url)}"
+          >[${i + 1}] ${escHtml(s.title || s.url)}</button>
+        `).join('');
+    }
+    // Actions
+    el.querySelector('.action-row').classList.remove('hidden');
+    // Store content on element for copy
+    el.dataset.content = content;
+  }
+
+  function appendErrorMessage(text) {
+    const el = document.createElement('div');
+    el.className = 'msg-enter flex items-start gap-3 max-w-[85%]';
+    el.innerHTML = `
+      <div class="ai-avatar mt-0.5 bg-gradient-to-br from-red-700 to-red-900">!</div>
+      <div class="glass rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-red-400 border border-red-800/30">
+        ${escHtml(text)}
+        <br/><button onclick="regenerateResponse()" class="text-violet-400 hover:text-violet-300 underline text-xs mt-1 inline-block">Try again</button>
+      </div>
+    `;
+    messagesContainer.appendChild(el);
+    scrollToBottom();
+  }
+
+  function showTypingIndicator() {
+    const id = 'typing-' + Date.now();
+    const el = document.createElement('div');
+    el.id = id;
+    el.className = 'flex items-start gap-3';
+    el.innerHTML = `
+      <div class="ai-avatar mt-0.5">AI</div>
+      <div class="glass rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    `;
+    messagesContainer.appendChild(el);
+    scrollToBottom();
+    return id;
+  }
+
+  function removeTypingIndicator(id) {
+    const el = $(id);
+    if (el) el.remove();
+  }
+
+  // ─── Copy / Regenerate ────────────────────────────────────────────────
+  function copyMessage(msgId) {
+    const el = $(msgId);
+    if (!el) return;
+    const content = el.dataset.content || el.querySelector('.ai-content')?.innerText || '';
+    navigator.clipboard.writeText(content).then(() => {
+      showToast('Copied to clipboard!', 'success');
+    }).catch(() => {
+      showToast('Copy failed. Try selecting text manually.', 'error');
+    });
+  }
+
+  async function regenerateResponse() {
+    if (state.isStreaming || !state.lastUserMessage) return;
+
+    // Remove last AI message
+    const allMsgs = messagesContainer.querySelectorAll('[id^="ai-msg-"]');
+    if (allMsgs.length) {
+      allMsgs[allMsgs.length - 1].remove();
+      state.messages = state.messages.filter((_, i) => !(i === state.messages.length - 1 && state.messages[i].role === 'assistant'));
+    }
+
+    await sendMessage(state.lastUserMessage);
+  }
+
+  // ─── Clear conversation ───────────────────────────────────────────────
+  function clearConversation() {
+    $('confirm-modal').classList.remove('hidden');
+  }
+
+  function closeConfirmModal() {
+    $('confirm-modal').classList.add('hidden');
+  }
+
+  function confirmClearConversation() {
+    closeConfirmModal();
+    state.messages = [];
+    state.conversationId = null;
+    state.lastUserMessage = null;
+
+    // Clear messages UI (keep empty state el)
+    const toRemove = messagesContainer.querySelectorAll('.msg-enter, [id^="ai-msg-"], [id^="typing-"]');
+    toRemove.forEach(el => el.remove());
+
+    // Show empty state
+    $('chat-empty-state').classList.remove('hidden');
+
+    showToast('Conversation cleared', 'success');
+  }
+
+  // ─── Collapsible sections ─────────────────────────────────────────────
+  function toggleSection(name) {
+    const section = $(`${name}-section`);
+    const chevron = $(`${name}-chevron`);
+    const btn = $(`${name}-toggle`);
+    const isOpen = section.style.maxHeight !== '0px' && section.style.maxHeight !== '';
+    section.style.maxHeight = isOpen ? '0px' : '400px';
+    chevron.style.transform = isOpen ? 'rotate(-90deg)' : '';
+    btn.setAttribute('aria-expanded', String(!isOpen));
+  }
+
+  // ─── Textarea auto-resize ─────────────────────────────────────────────
+  function autoResizeTextarea(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+    el.style.overflowY = el.scrollHeight > 128 ? 'auto' : 'hidden';
+  }
+
+  function updateSendBtn() {
+    const hasText = $('chat-input').value.trim().length > 0;
+    const canSend = hasText && !state.isStreaming && !!state.websiteId;
+    $('send-btn').disabled = !canSend;
+  }
+
+  // ─── Scroll ───────────────────────────────────────────────────────────
+  function scrollToBottom() {
+    messagesContainer.scrollTo({ top: messagesContainer.scrollHeight, behavior: 'smooth' });
+  }
+
+  // ─── Toast ────────────────────────────────────────────────────────────
+  let toastTimer = null;
+  function showToast(msg, type = 'success') {
+    const toast = $('toast');
+    const icon = $('toast-icon');
+    $('toast-msg').textContent = msg;
+
+    if (type === 'error') {
+      icon.className = 'w-4 h-4 text-red-400 flex-shrink-0';
+      icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>`;
+    } else {
+      icon.className = 'w-4 h-4 text-emerald-400 flex-shrink-0';
+      icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>`;
+    }
+
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  // ─── User menu ────────────────────────────────────────────────────────
+  $('user-menu-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    $('user-dropdown').classList.toggle('hidden');
+  });
+  document.addEventListener('click', () => $('user-dropdown').classList.add('hidden'));
+
+  function handleLogout() {
+    fetch('/api/auth/logout', {method:'POST'}).finally(() => { window.location.href = '/'; });
+  }
+
+  // ─── Analyze form ─────────────────────────────────────────────────────
+  $('analyze-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = $('url-input').value.trim();
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) {
+      showToast('Please enter a valid URL starting with https://', 'error');
+      return;
+    }
+    await analyzeWebsite(url);
+  });
+
+  // ─── Chat input events ────────────────────────────────────────────────
+  const chatInput = $('chat-input');
+  chatInput.addEventListener('input', () => {
+    autoResizeTextarea(chatInput);
+    updateSendBtn();
+  });
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendClick();
+    }
+  });
+
+  function handleSendClick() {
+    const content = chatInput.value.trim();
+    if (!content || state.isStreaming || !state.websiteId) return;
+    chatInput.value = '';
+    autoResizeTextarea(chatInput);
+    updateSendBtn();
+    sendMessage(content);
+  }
+
+  // ─── Utilities ────────────────────────────────────────────────────────
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return '—';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function formatRelativeTime(dateStr) {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
+  }
+
+  // ─── Init ─────────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search);
+    const websiteId = params.get('id');
+    if (websiteId) {
+      await loadWebsite(websiteId);
+    }
+  });
+  </script>
+</body>
+</html>
